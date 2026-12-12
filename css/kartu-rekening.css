@@ -1,0 +1,78 @@
+:host{all:initial;display:block;width:100%;min-width:240px;--fg:#17191f;--kaca:rgba(255,255,255,.9)}
+:host([data-tema=gelap]){--fg:#f4f5f7;--kaca:rgba(42,45,54,.9)}
+*{box-sizing:border-box}
+.kr{position:relative;height:min(104cqw,510px);-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent);overflow:hidden;user-select:none;outline-offset:-4px;color:var(--fg);isolation:isolate}
+.lapis{position:absolute;inset:0;pointer-events:none}
+.card{position:absolute;left:50%;top:50%;width:min(86%,420px);aspect-ratio:1.81;overflow:hidden;cursor:pointer;touch-action:none;container-type:inline-size;backdrop-filter:blur(14px);will-change:transform,opacity}
+.isi{position:absolute;inset:0;display:block}
+.el{position:absolute;display:block;line-height:1.25;overflow:hidden;overflow-wrap:anywhere}
+.el img{width:100%;height:100%;display:block;border-radius:inherit}
+.el.kosong{display:grid;place-items:center;background:#8b93a555}
+dialog{--t:#111113;--s:#fff;--g:#11111314;width:min(92vw,360px);border:1px solid var(--g);border-radius:28px;padding:22px;background:var(--s);color:var(--t);font:500 14px/1.5 Urbanist,system-ui,sans-serif;box-shadow:0 30px 80px -20px #0007}
+dialog[data-tema=gelap]{--t:#f5f5f6;--s:#0e0e10;--g:#ffffff1c}
+dialog[open]{animation:muncul .35s cubic-bezier(.2,.9,.25,1)}
+dialog::backdrop{background:#0006;backdrop-filter:blur(10px)}
+@keyframes muncul{from{opacity:0;transform:translateY(20px) scale(.96)}}
+header{display:flex;align-items:center;gap:10px;font-weight:700}
+header i{display:inline-flex;align-items:center;height:36px;padding:7px 12px;border-radius:11px}
+header img{height:100%;width:auto;max-width:130px;object-fit:contain}
+dialog.bingkai{position:absolute;inset:0;margin:auto;height:fit-content;width:min(92%,340px);z-index:200}
+header span{flex:1}
+.tutup{width:32px;height:32px;border:0;border-radius:50%;background:var(--g);color:inherit;font-size:20px;line-height:1;cursor:pointer}
+.nomor{margin:26px 0 2px;font:700 28px/1.2 Urbanist,system-ui,sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+dialog h2{margin:0;font-size:15px;font-weight:500;opacity:.6}
+.catatan{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--g);opacity:.7}
+.salin{display:flex;justify-content:center;align-items:center;gap:10px;width:100%;margin-top:22px;padding:14px;border:0;border-radius:16px;background:var(--t);color:var(--s);font:700 15px Urbanist,system-ui,sans-serif;cursor:pointer;transition:transform .2s}
+.salin:active{transform:scale(.97)}
+.salin svg{width:19px;height:19px;display:block}
+.status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+.edit .card[tabindex="0"] .el{cursor:move}
+.edit .card[tabindex="0"] .el:hover{outline:1px dashed #fff9}
+.edit .card[tabindex="0"] .el.sel{outline:2px solid #fff;box-shadow:0 0 0 4px #3b82f6}
+.el-produk,.el-rekening,.el-nama{white-space:nowrap}
+.el-produk small{font-size:.55em;font-weight:500}
+.bintang{letter-spacing:.04em;font-weight:400}
+.el-chip{border-radius:14%!important;background:linear-gradient(135deg,#f4f4f4,#a9a9ad 55%,#e4e4e6)}
+.el-chip.gold{background:linear-gradient(135deg,#ffe59a,#d8931f 55%,#ffd36b)}
+.el svg{width:100%;height:100%;display:block}
+.el-jaringan{display:flex;justify-content:center}
+.el-jaringan i{height:100%;aspect-ratio:1;border-radius:50%;background:#fff;opacity:.7;flex:none}
+.el-jaringan i+i{margin-left:-28%}
+.teks-logo{font-weight:700;font-style:italic;white-space:nowrap}
+.akhir{font-size:1.18em;font-weight:700;letter-spacing:.02em}
+.bungkus{padding:48px 0}
+.teks{position:relative;max-width:420px;margin:0 auto;padding:0 24px;color:var(--fg)}
+.teks:empty{display:none}
+.teks:not(.bawah){margin-bottom:28px}
+.teks h2{margin:0;font-weight:700;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+.teks p{margin:0;line-height:1.55;text-wrap:balance}
+.teks .t-label{font-weight:700;opacity:.45}
+.teks .t-sub,.teks .t-desk{opacity:.58}
+.teks.bawah{margin-top:20px}
+.teks .t-bantu{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid color-mix(in srgb,var(--fg) 12%,transparent);border-radius:99px;background:color-mix(in srgb,var(--fg) 3%,transparent)}
+.teks .t-desk{display:block}
+.teks svg{width:1.2em;height:1.2em;flex:none}
+.titik{position:relative;display:flex;justify-content:center;gap:2px;margin-top:20px}
+.titik button{width:18px;height:18px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:var(--fg);transition:width .3s}
+.titik button::before{content:"";width:6px;height:6px;border-radius:9px;background:currentColor;opacity:.2;transition:width .3s,opacity .3s}
+.titik button.on{width:30px}
+.titik button.on::before{width:22px;opacity:.85}
+:host{--min:#fff}
+:host([data-tema=gelap]){--min:#141417}
+.tpl-minimal .el-jaringan i{background:currentColor;opacity:.22}
+:host([data-tema=terang]) .tpl-minimal .el-logo img,:host([data-tema=terang]) .tpl-minimal .el-watermark img{filter:brightness(0)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(60% 80% at var(--mx,50%) var(--my,50%),#ffffff3d,transparent 70%);opacity:0;transition:opacity .3s;z-index:20}
+.card.kilau::after{opacity:1}
+.salin{transition:background .25s,transform .2s}
+.salin.sukses{background:#12854f;color:#fff}
+dialog{overflow:visible}
+.toast{position:absolute;top:-52px;left:50%;translate:-50% -8px;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:99px;background:var(--t);color:var(--s);font-size:13px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,translate .35s cubic-bezier(.2,1.4,.4,1)}
+.toast.muncul{opacity:1;translate:-50% 0}
+.toast svg{width:16px;height:16px}
+@media (max-width:600px){dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:28px 28px 0 0;padding:34px 22px calc(22px + env(safe-area-inset-bottom,0px));touch-action:none}}
+dialog.bingkai{inset:auto 0 0 0;width:100%;margin:0;border-radius:28px 28px 0 0;padding-top:34px;touch-action:none}
+dialog.bingkai::before{content:"";position:absolute;top:10px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:9px;background:var(--g)}
+@media (max-width:600px){dialog::before{content:"";position:absolute;top:10px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:9px;background:var(--g)}dialog[open]{animation-name:sheet}}
+dialog.bingkai[open]{animation-name:sheet}
+@keyframes sheet{from{transform:translateY(100%)}}
