@@ -70,9 +70,8 @@ dialog{overflow:visible}
 .toast{position:absolute;top:-52px;left:50%;translate:-50% -8px;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:99px;background:var(--t);color:var(--s);font-size:13px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,translate .35s cubic-bezier(.2,1.4,.4,1)}
 .toast.muncul{opacity:1;translate:-50% 0}
 .toast svg{width:16px;height:16px}
-@media (max-width:600px){dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:28px 28px 0 0;padding:34px 22px calc(22px + env(safe-area-inset-bottom,0px));touch-action:none}}
-dialog.bingkai{inset:auto 0 0 0;width:100%;margin:0;border-radius:28px 28px 0 0;padding-top:34px;touch-action:none}
-dialog.bingkai::before{content:"";position:absolute;top:10px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:9px;background:var(--g)}
-@media (max-width:600px){dialog::before{content:"";position:absolute;top:10px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:9px;background:var(--g)}dialog[open]{animation-name:sheet}}
-dialog.bingkai[open]{animation-name:sheet}
-@keyframes sheet{from{transform:translateY(100%)}}
+dialog.bingkai{position:absolute;inset:0;margin:auto;width:min(92%,340px);height:fit-content}
+.kategori{position:relative;display:flex;gap:2px;width:max-content;max-width:calc(100% - 32px);margin:0 auto 12px;padding:4px;overflow-x:auto;scrollbar-width:none;border-radius:99px;background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.kategori button{position:relative;flex:none;border:0;background:none;color:var(--fg);opacity:.55;padding:8px 18px;border-radius:99px;font:600 13px Urbanist,system-ui,sans-serif;cursor:pointer;transition:opacity .3s}
+.kategori button[aria-pressed=true]{opacity:1}
+.kategori .geser{position:absolute;left:0;top:4px;bottom:4px;width:0;border-radius:99px;background:var(--min);box-shadow:0 2px 10px -2px #0004;transition:transform .4s cubic-bezier(.3,.9,.3,1),width .4s}

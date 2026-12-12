@@ -95,6 +95,7 @@
     });
     el('button', '+ Kartu', w).onclick = function () {
       cfg.kartu.push({ nama: 'Nama pemilik', bank: 'Bank baru', rekening: '0000000000', pesan: '', gaya: 'ungu', produk: 'Saving', varian: 'debit' });
+      cfg.kartu[cfg.kartu.length - 1].kategori = cfg.kartu[pilih].kategori;
       pilih = cfg.kartu.length - 1; ulang();
     };
   }
@@ -111,6 +112,26 @@
     var a = grup('Data rekening');
     [['Nama pemilik', 'nama'], ['Bank', 'bank'], ['No. rekening', 'rekening'], ['Catatan', 'pesan'], ['Produk', 'produk'], ['Varian', 'varian']]
       .forEach(function (f) { isian(a, f[0], akun, f[1], 'text'); });
+    isian(a, 'Kategori', akun, 'kategori', 'select', cfg.kategori.map(function (x) { return [x, x]; }), true);
+
+    var kg = grup('Kategori');
+    cfg.kategori.forEach(function (nama, i) {
+      var baris = el('div', '', kg); baris.className = 'baris';
+      var inp = el('input', '', baris); inp.value = nama; inp.setAttribute('aria-label', 'Nama kategori');
+      inp.onchange = function () {
+        var baru = inp.value.trim();
+        if (!baru || cfg.kategori.indexOf(baru) > -1) return panel();
+        cfg.kategori[i] = baru; cfg.kartu.forEach(function (k) { if (k.kategori === nama) k.kategori = baru; }); ulang();
+      };
+      if (!cfg.kartu.some(function (k) { return k.kategori === nama; })) el('button', 'Hapus', baris).onclick = function () { cfg.kategori.splice(i, 1); ulang(); };
+    });
+    var tb = el('div', '', kg); tb.className = 'baris';
+    var nb = el('input', '', tb); nb.placeholder = 'Kategori baru';
+    el('button', 'Tambah', tb).onclick = function () {
+      var x = nb.value.trim();
+      if (x && cfg.kategori.indexOf(x) < 0) { cfg.kategori.push(x); simpan(); panel(); }
+    };
+    el('small', 'Kategori tampil setelah berisi kartu. Pindahkan kartu lewat Data rekening.', kg);
 
     var h = grup('Sembunyikan nomor');
     var mata = el('button', '', h); mata.className = 'mata';

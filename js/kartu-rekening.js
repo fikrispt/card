@@ -20,7 +20,7 @@
     return Object.assign({ id: id, tipe: tipe, x: x, y: y, w: w, h: 15, size: size, color: '', align: 'left', font: 'inter', weight: 500, spacing: 0, opacity: 1, radius: 8, hide: false, lock: false, isi: '' }, o);
   }
   function bgd(tipe, a, b) { return { tipe: tipe, warna: a, warna2: b, sudut: 135, gambar: '', pola: 'titik' }; }
-  var GAYA = { navy: ['#010d18', '#002a6b', 'silver'], toska: ['#2fd0d2', '#31ccd4', 'silver'], biru: ['#35a0e8', '#003d99', 'silver'], oranye: ['#e85a00', '#f0782a', 'gold'], ungu: ['#3c1d78', '#7a4bd1', 'silver'], hitam: ['#111216', '#3a3d46', 'gold'] };
+  var GAYA = { hijau: ['#064e3b', '#0f9b6c', 'gold'], navy: ['#010d18', '#002a6b', 'silver'], toska: ['#2fd0d2', '#31ccd4', 'silver'], biru: ['#35a0e8', '#003d99', 'silver'], oranye: ['#e85a00', '#f0782a', 'gold'], ungu: ['#3c1d78', '#7a4bd1', 'silver'], hitam: ['#111216', '#3a3d46', 'gold'] };
   var NIR = '<svg viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9q2 3 0 6M7 6q4 6 0 12M11 4q6 8 0 16M15 2q8 10 0 20"/></svg>';
   var CHIP = '<svg viewBox="0 0 72 56" preserveAspectRatio="none" fill="none" stroke="#0004" stroke-width="1.5"><path d="M0 19h24M0 37h24M48 19h24M48 37h24M24 0v56M48 0v56M24 28h4M44 28h4"/><path d="M36 9c11 0 9 17 3 19 8 3 8 19-3 19s-11-16-3-19c-6-2-8-19 3-19z"/></svg>';
   var PRESET = {
@@ -58,7 +58,10 @@
     var t = c.teks || {};
     c.teks = Object.assign(copy(TEKS), t);
     ['label', 'judul', 'sub', 'bantu', 'desk'].forEach(function (x) { c.teks[x] = Object.assign(copy(TEKS[x]), t[x]); });
+    c.kategori = (c.kategori || ['Bank', 'E-Wallet']).slice();
     c.kartu.forEach(function (k, i) {
+      k.kategori = k.kategori || 'Bank';
+      if (c.kategori.indexOf(k.kategori) < 0) c.kategori.push(k.kategori);
       k.gaya = k.gaya || G[i % G.length];
       var awalan = { tampilBank: 'logo', logoUkuran: 100, watermark: true, samar: !c.desain || c.desain.masker !== false, awal: 0, akhir: 4, c1: '#222222', c2: '#666666', redup: 25 };
       for (var x in awalan) if (k[x] === undefined) k[x] = awalan[x];
@@ -186,17 +189,43 @@
       });
     }
     tulis();
+    var daftarKat = cfg.kategori.filter(function (x) { return cfg.kartu.some(function (k) { return k.kategori === x; }); });
     var titik = el('div', 'titik');
-    cfg.kartu.forEach(function (k, i) {
-      var t = el('button'); t.type = 'button'; t.setAttribute('aria-label', 'Lihat kartu ' + (i + 1));
-      t.onclick = function () { var d = offset(i); go(Math.round(target + d)); };
-      titik.append(t);
-    });
+    function isiTitik() {
+      titik.textContent = '';
+      grup.forEach(function (g, i) {
+        var t = el('button'); t.type = 'button'; t.setAttribute('aria-label', 'Lihat kartu ' + (i + 1));
+        t.onclick = function () { var d = offset(g); go(Math.round(target + d)); };
+        titik.append(t);
+      });
+    }
     function titikAktif() {
-      var a = ((Math.round(target) % cfg.kartu.length) + cfg.kartu.length) % cfg.kartu.length;
+      var a = ((Math.round(target) % n) + n) % n;
       Array.prototype.forEach.call(titik.children, function (t, i) { t.classList.toggle('on', i === a); });
     }
-    wrap.append(atasTeks, stage, titik, bawahTeks);
+    var tab = el('div', 'kategori'), geser = el('span', 'geser');
+    tab.setAttribute('role', 'group'); tab.setAttribute('aria-label', 'Kategori');
+    tab.append(geser);
+    var tombolKat = daftarKat.map(function (x) {
+      var t = el('button', '', x); t.type = 'button'; t.onclick = function () { if (x !== kat) ganti(x); }; tab.append(t); return t;
+    });
+    function sorot() {
+      tombolKat.forEach(function (t, i) {
+        var on = daftarKat[i] === kat; t.setAttribute('aria-pressed', on);
+        if (on && t.offsetWidth) { geser.style.width = t.offsetWidth + 'px'; geser.style.transform = 'translateX(' + t.offsetLeft + 'px)'; }
+      });
+    }
+    function ganti(x, i) {
+      cancelAnimationFrame(raf); raf = 0;
+      pakai(x); pos = target = Math.max(0, grup.indexOf(i)); terakhir = indeks(pos);
+      isiTitik(); titikAktif(); sorot(); draw();
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        stage.animate([{ opacity: 0, transform: 'translateY(16px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      if (opt.onChange) opt.onChange(terakhir);
+    }
+    wrap.append(atasTeks);
+    if (daftarKat.length > 1) wrap.append(tab);
+    wrap.append(stage, titik, bawahTeks);
     var dlg = el('dialog');
     root.append(css, wrap);
     (opt.bingkai ? wrap : root).append(dlg);
@@ -211,7 +240,15 @@
     [document.documentElement, document.body].forEach(function (n) { mo.observe(n, { attributes: true }); });
     mq.addEventListener('change', tema);
 
-    var n = cfg.kartu.length, pos = opt.start || 0, target = pos, raf = 0;
+    var awal = cfg.kartu[opt.start || 0] || cfg.kartu[0], kat, grup, n, loop;
+    function pakai(x) {
+      kat = x; grup = [];
+      cfg.kartu.forEach(function (k, i) { if (k.kategori === x) grup.push(i); });
+      n = grup.length; loop = cfg.loop && n > 2;
+    }
+    pakai(awal.kategori);
+    var pos = Math.max(0, grup.indexOf(opt.start || 0)), target = pos, raf = 0;
+    isiTitik();
     var drag = null, moved = false, wheelAt = 0;
     var cards = cfg.kartu.map(function (k, i) {
       var c = kartu(k, cfg);
@@ -238,8 +275,9 @@
     });
 
     function offset(i) {
-      var d = i - pos;
-      if (cfg.loop) d = ((d % n) + n * 1.5) % n - n / 2;
+      var j = grup.indexOf(i), d = j - pos;
+      if (j < 0) return 99;
+      if (loop) d = ((d % n) + n * 1.5) % n - n / 2;
       return d;
     }
     function draw() {
@@ -248,7 +286,7 @@
         var d = offset(i), a = Math.abs(d), s = d < 0 ? -1 : 1;
         var y = s * h * (0.42 * Math.min(a, 1) + 0.2 * Math.max(0, a - 1));
         var o = a <= 1 ? 1 : Math.max(0, 1 - (a - 1) * 0.6);
-        if (cfg.loop && n > 2) o *= Math.min(1, (n / 2 - a) * 2);
+        if (loop) o *= Math.min(1, (n / 2 - a) * 2);
         c.style.transform = 'translate(-50%,-50%) translateY(' + y + 'px) scale(' + Math.max(0.5, 1 - a * 0.1) + ')' + (a < 0.4 && c._m || '');
         c.style.opacity = o;
         c.style.zIndex = 100 - Math.round(a * 10);
@@ -265,17 +303,18 @@
       raf = pos === target ? 0 : requestAnimationFrame(tick);
     }
     function run() { if (!raf) raf = requestAnimationFrame(tick); }
-    var terakhir = ((Math.round(pos) % n) + n) % n;
+    function indeks(t) { return grup[((Math.round(t) % n) + n) % n]; }
+    var terakhir = indeks(pos);
     function go(t) {
-      target = cfg.loop ? t : Math.max(0, Math.min(n - 1, t)); run();
-      var i = ((Math.round(target) % n) + n) % n;
+      target = loop ? t : Math.max(0, Math.min(n - 1, t)); run();
+      var i = indeks(target);
       if (i !== terakhir) { terakhir = i; if (opt.onChange) opt.onChange(i); }
     }
 
     stage.addEventListener('wheel', function (e) {
       if (!e.target.closest('.card')) return;
       var dir = Math.sign(e.deltaY);
-      if (!dir || (!cfg.loop && (target + dir < 0 || target + dir > n - 1))) return;
+      if (!dir || (!loop && (target + dir < 0 || target + dir > n - 1))) return;
       e.preventDefault();
       if (Date.now() - wheelAt < 320) return;
       wheelAt = Date.now(); go(Math.round(target) + dir);
@@ -327,7 +366,8 @@
         wadah.style.background = bg({ tipe: 'merek' }, k); wadah.append(lg); merek.append(wadah);
       } else merek.textContent = k.bank;
       atas.append(merek, x);
-      var b = el('button', 'salin'), ikon = el('span'), label = el('span', '', 'Salin nomor rekening');
+      var jenis = /wallet/i.test(k.kategori) ? 'nomor HP' : 'nomor rekening';
+      var b = el('button', 'salin'), ikon = el('span'), label = el('span', '', 'Salin ' + jenis);
       ikon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>';
       b.append(ikon, label);
       var toast = el('div', 'toast'), tunda; toast.setAttribute('role', 'status');
@@ -336,8 +376,8 @@
         salin(mentah).then(function () {
           clearTimeout(tunda); salinIkon = salinIkon || ikon.innerHTML;
           ikon.innerHTML = CEK; label.textContent = 'Tersalin'; b.classList.add('sukses');
-          toast.innerHTML = CEK; toast.append('Nomor rekening disalin'); toast.classList.add('muncul');
-          tunda = setTimeout(function () { ikon.innerHTML = salinIkon; label.textContent = 'Salin nomor rekening'; b.classList.remove('sukses'); toast.classList.remove('muncul'); }, 2000);
+          toast.innerHTML = CEK; toast.append('Berhasil disalin'); toast.classList.add('muncul');
+          tunda = setTimeout(function () { ikon.innerHTML = salinIkon; label.textContent = 'Salin ' + jenis; b.classList.remove('sukses'); toast.classList.remove('muncul'); }, 2000);
         }, function () { label.textContent = 'Gagal, salin manual'; });
       };
       dlg.append(atas, el('p', 'nomor', mentah.replace(/(.{4})(?=.)/g, '$1 ')), el('h2', '', k.nama));
@@ -349,24 +389,13 @@
       var r = dlg.getBoundingClientRect();
       if (e.target === dlg && (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right)) dlg.close();
     };
-    var tarik = null;
-    dlg.onpointerdown = function (e) {
-      if ((opt.bingkai || matchMedia('(max-width:600px)').matches) && !e.target.closest('button')) { tarik = e.clientY; dlg.setPointerCapture(e.pointerId); }
-    };
-    dlg.onpointermove = function (e) { if (tarik !== null) dlg.style.translate = '0 ' + Math.max(0, e.clientY - tarik) + 'px'; };
-    dlg.onpointerup = dlg.onpointercancel = function (e) {
-      if (tarik === null) return;
-      if (e.clientY - tarik > 90) dlg.close();
-      tarik = null; dlg.style.translate = '';
-    };
-
-    var ro = new ResizeObserver(draw); ro.observe(stage);
-    css.onload = draw;
+    var ro = new ResizeObserver(function () { draw(); sorot(); }); ro.observe(stage);
+    css.onload = function () { draw(); sorot(); };
     titikAktif();
     host._kr = function () { ro.disconnect(); mo.disconnect(); mq.removeEventListener('change', tema); cancelAnimationFrame(raf); };
     if (opt.editing) stage.classList.add('edit');
     return {
-      ke: function (i) { var d = offset(i); go(Math.round(target + d)); },
+      ke: function (i) { if (cfg.kartu[i].kategori !== kat) return ganti(cfg.kartu[i].kategori, i); var d = offset(i); go(Math.round(target + d)); },
       segarkan: function (v) {
         v = siapkan(v);
         cards.forEach(function (c, i) {

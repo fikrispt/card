@@ -39,7 +39,11 @@ Kartu gambar: `gaya:"gambar"`, `latarGambar`, `redup`; `warnaTeks`, `tanpaHiasan
 Judul, tumpukan kartu (tepi memudar, tidak terpotong), indikator titik, teks bantu berbentuk pill. Jarak vertikal 48/28/20px; `jarak` menambah di atasnya.
 
 ## UI lanjutan
-`desain.template`: ''(Gradient)|minimal|glass. `efek`: miring & kilau (mouse). Pop-up jadi bottom sheet di layar <=600px (swipe turun untuk tutup), toast + status "Tersalin".
+`desain.template`: ''(Gradient)|minimal|glass. `efek`: miring & kilau (mouse). Pop-up SELALU di tengah, desktop maupun HP (keputusan pemilik: jangan bottom sheet, jari sulit menjangkau). Toast + status "Tersalin".
+
+## Kategori
+`cfg.kategori` (urutan tab) dan `kartu[].kategori`. Tab segmented di atas tumpukan, hanya kategori berisi kartu. Kategori mengandung "wallet" memakai label "nomor HP".
+`js/config.js` kini berisi data asli pemilik (disimpan sebagai string agar nol di depan tidak hilang). Jangan ditimpa dengan data contoh.
 
 ## Progres terakhir (12 Des 2026)
 Diuji di Chromium headless: posisi tengah, pop-up, sinkron pilihan kartu, seret elemen, undo, edit langsung, unduh zip.
