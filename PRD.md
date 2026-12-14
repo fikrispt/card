@@ -1,0 +1,38 @@
+# PRD: Rekening Card
+
+## Tujuan
+Section "metode pembayaran" untuk web pribadi atau web orang lain, dipasang lewat satu `<script>`: pengunjung memilih kartu, melihat detail, menyalin atau membagikan nomornya. Pemilik mengatur semuanya lewat `demo.html`.
+
+## Kebutuhan widget
+- Tumpukan kartu vertikal dengan scroll/swipe halus, di tengah halaman; titik indikator.
+- Desain kartu mengikuti referensi pemilik: produk kiri atas, logo/teks bank kanan atas, chip, nirkontak, nomor, nama, lingkaran jaringan kanan bawah.
+- Kategori (Bank, E-Wallet, bisa ditambah) dengan tab minimalis beranimasi.
+- Pop-up modern minimalis, hanya putih/hitam mengikuti tema, **selalu di tengah** (juga di HP).
+- Pop-up: logo atau teks bank (sama dengan kartu), nomor lengkap, nama, catatan, Salin (status + toast), Bagikan.
+- Bagikan: PNG sesuai desain kartu + teks `Bank - Nama` / `No.Rekening : …` (e-wallet: `No.Telp : …`).
+- Nomor bisa disamarkan per kartu (atur angka awal/akhir terlihat).
+- Kartu: warna preset, kustom, atau gambar unggahan; logo bisa diatur ukurannya; watermark logo on/off.
+- Teks section on/off: label, judul, subjudul, teks bawah (berikon), deskripsi.
+- Template Gradient, Minimal, Glass; efek miring dan kilau untuk mouse.
+- Warna logo bisa solid (mis. putih atau hitam) dengan kode hex, untuk semua kartu sekaligus atau per kartu (`Ikut semua kartu` / `Warna asli` / `Solid`).
+- Kartu bisa disembunyikan dari pengunjung tanpa menghapus datanya.
+- Responsif mengikuti lebar wadah; tema terang/gelap otomatis; terisolasi dari CSS web induk.
+
+## Kebutuhan editor
+Pengaturan di **kiri**, preview di kanan (hanya scroll kartu, tanpa kartu kanvas tambahan), mode Desktop/Mobile, pilihan kartu sinkron, toggle "Edit lewat klik", terkelompok dan sederhana, undo/redo, unduh zip untuk menimpa file.
+Daftar kartu terkelompok per kategori (Bank, E-Wallet, dst.); kartu bisa diseret untuk mengubah urutan atau pindah kategori; ikon mata per kartu untuk sembunyikan/tampilkan. **Semua pengaturan warna memakai kode hex** (kolom `#rrggbb` + pemilih, seperti Photoshop).
+
+## Keputusan dan alasan
+| Keputusan | Alasan |
+|---|---|
+| Pop-up di tengah, bukan bottom sheet | Jari lebih mudah menjangkau area kartu yang baru diketuk |
+| Pop-up hanya putih/hitam | Netral di web mana pun; versi berwarna dinilai kaku |
+| Tanpa kartu profil, banner, layout daftar | Ditolak pemilik; yang diminta hanya desain kartunya |
+| Mode pop-up custom dan banyak opsi editor dihapus | Editor dinilai berantakan; disederhanakan |
+| Share digambar di canvas sendiri | Tanpa library; kartu memakai Shadow DOM dan unit `cqw` |
+| Logo merek tidak digambar | Pemilik mengunggah file resminya |
+| Warna logo solid lewat filter SVG | CSS mask butuh CORS untuk logo lintas domain |
+| Kartu tersembunyi tetap tampil redup di editor | Agar masih bisa diedit; "Edit lewat klik" mati = tampilan pengunjung |
+| Sembunyikan hanya tampilan | Data tetap di `config.js` publik; untuk rahasia, hapus kartu |
+
+Arah awal "dark grey glassmorphism" sudah digantikan desain kartu referensi; Glass tersedia sebagai template.

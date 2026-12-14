@@ -1,0 +1,16 @@
+# CHANGELOG
+Proyek tidak memakai nomor versi resmi; angka di bawah hanya urutan kiriman (Des 2026).
+
+- **13** Editor: daftar kartu terkelompok per kategori + seret untuk urutan/pindah kategori; ikon mata sembunyikan kartu; warna logo solid (semua kartu + per kartu, juga di pop-up dan PNG share); semua input warna jadi kolom kode hex + pemilih. File: `js/demo.js`, `js/kartu-rekening.js`, `js/bagikan.js`, `css/demo.css`, `css/kartu-rekening.css`. `config.js` tidak diubah; kunci baru (`sembunyi`, `logoMode`, `logoWarna`, `warnaLogo`) opsional dengan default.
+- **12** Verifikasi serah terima: `node --check` semua JS lolos; rujukan logo di `config.js` cocok dengan `assets/images/`. STATE dikoreksi (logo asli sudah ada, kartu ke-9 masih placeholder, uji render belum diulang karena tidak ada browser headless). Kode tidak diubah.
+- **11** Dokumentasi serah terima (CLAUDE, STATE, PRD, ARCHITECTURE, CHANGELOG; README dan PRS diringkas). Kode tidak diubah.
+- **10** Bagikan kartu: PNG + teks (`js/bagikan.js`).
+- **9** Kategori Bank/E-Wallet beserta editornya; data asli pemilik di `config.js`.
+- **8** Pop-up kembali di tengah pada HP; bottom sheet dan swipe-tutup dihapus.
+- **7** Template Gradient/Minimal/Glass, efek miring-kilau, toast "Tersalin".
+- **6** Teks section, latar kartu dari gambar, rapikan layout + titik indikator (perbaiki kartu terpotong dan style judul bocor).
+- **5** Editor pindah ke kiri, preview Desktop/Mobile, samarkan nomor per kartu, logo/teks bank, ukuran logo, watermark on/off.
+- **4** Pop-up putih/hitam, editor ditulis ulang; perbaiki kartu tidak di tengah dan pilihan kartu tidak sinkron.
+- **3** Desain kartu mengikuti referensi; profil, judul, dan layout daftar sempat dibuat lalu dihapus.
+- **2** Card Designer (kustomisasi kartu, section, pop-up, undo/redo, preset).
+- **1** Carousel bertumpuk dari video referensi, pop-up salin, `demo.html`, embed satu script.

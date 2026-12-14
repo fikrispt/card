@@ -2,7 +2,9 @@ window.KartuRekeningConfig = {
   "loop": true,
   "kategori": [
     "Bank",
-    "E-Wallet"
+    "E-Wallet",
+    "Member",
+    "Others"
   ],
   "kartu": [
     {
@@ -23,7 +25,10 @@ window.KartuRekeningConfig = {
       "c1": "#222222",
       "c2": "#666666",
       "redup": 25,
-      "logo": "assets/images/1797074062205-SeaBank__White_.png"
+      "logo": "assets/images/1797074062205-SeaBank__White_.png",
+      "logoMode": "ikut",
+      "logoWarna": "#ffffff",
+      "sembunyi": false
     },
     {
       "nama": "Fikri Saputra",
@@ -32,8 +37,8 @@ window.KartuRekeningConfig = {
       "pesan": "",
       "kategori": "Bank",
       "gaya": "biru",
-      "produk": "Saving",
-      "varian": "debit",
+      "produk": "BritAma",
+      "varian": "Debit",
       "tampilBank": "logo",
       "logoUkuran": 85,
       "watermark": false,
@@ -43,7 +48,10 @@ window.KartuRekeningConfig = {
       "c1": "#222222",
       "c2": "#666666",
       "redup": 25,
-      "logo": "assets/images/1797074046034-BRI_Landscape__White_.png"
+      "logo": "assets/images/1797074046034-BRI_Landscape__White_.png",
+      "logoMode": "ikut",
+      "logoWarna": "#ffffff",
+      "sembunyi": false
     },
     {
       "nama": "Fikri Saputra",
@@ -63,7 +71,10 @@ window.KartuRekeningConfig = {
       "c1": "#222222",
       "c2": "#666666",
       "redup": 25,
-      "logo": "assets/images/1797073272173-MyBCA_2.png"
+      "logo": "assets/images/1797073272173-MyBCA_2.png",
+      "logoMode": "ikut",
+      "logoWarna": "#ffffff",
+      "sembunyi": false
     },
     {
       "nama": "Fikri Saputra",
@@ -83,7 +94,10 @@ window.KartuRekeningConfig = {
       "c1": "#222222",
       "c2": "#666666",
       "redup": 25,
-      "logo": "assets/images/1797073264846-Blu_BCA.png"
+      "logo": "assets/images/1797073264846-Blu_BCA.png",
+      "logoMode": "ikut",
+      "logoWarna": "#ffffff",
+      "sembunyi": false
     },
     {
       "nama": "Fikri Saputra",
@@ -103,7 +117,10 @@ window.KartuRekeningConfig = {
       "c1": "#222222",
       "c2": "#666666",
       "redup": 25,
-      "logo": "assets/images/1797074553568-Bale_Syariah__White_.png"
+      "logo": "assets/images/1797074553568-Bale_Syariah__White_.png",
+      "logoMode": "ikut",
+      "logoWarna": "#ffffff",
+      "sembunyi": false
     },
     {
       "nama": "Fikri Saputra",
@@ -124,7 +141,10 @@ window.KartuRekeningConfig = {
       "c1": "#ed4c2f",
       "c2": "#ff3d3d",
       "redup": 25,
-      "logo": "assets/images/1797074086431-Shopee_Pay__White_.png"
+      "logo": "assets/images/1797074086431-Shopee_Pay__White_.png",
+      "logoMode": "ikut",
+      "logoWarna": "#ffffff",
+      "sembunyi": false
     },
     {
       "nama": "Fikri Saputra",
@@ -145,7 +165,62 @@ window.KartuRekeningConfig = {
       "c1": "#222222",
       "c2": "#666666",
       "redup": 25,
-      "logo": "assets/images/1797074075315-Dana__White_.png"
+      "logo": "assets/images/1797074075315-Dana__White_.png",
+      "logoMode": "ikut",
+      "logoWarna": "#ffffff",
+      "sembunyi": false
+    },
+    {
+      "nama": "Fikri Saputra",
+      "bank": "Alfagif",
+      "rekening": "08980332737",
+      "pesan": "Code : 9999990088265342",
+      "kategori": "Member",
+      "gaya": "kustom",
+      "produk": "Alfamart",
+      "varian": "Member",
+      "tanpaHiasan": false,
+      "tampilBank": "logo",
+      "logoUkuran": 135,
+      "watermark": true,
+      "samar": true,
+      "awal": 0,
+      "akhir": 4,
+      "c1": "#eb1b28",
+      "c2": "#eb1b28",
+      "redup": 25,
+      "logo": "assets/images/1797233579115-Alfagift.png",
+      "logoMode": "ikut",
+      "logoWarna": "#ffffff",
+      "sembunyi": false,
+      "warnaTeks": "#ffffff",
+      "chip": "silver"
+    },
+    {
+      "nama": "Fikri Saputra",
+      "bank": "Bliss",
+      "rekening": "628980332737",
+      "pesan": "Vapor",
+      "kategori": "Member",
+      "gaya": "kustom",
+      "produk": "Bliss",
+      "varian": "Member",
+      "tanpaHiasan": false,
+      "tampilBank": "logo",
+      "logoUkuran": 110,
+      "watermark": false,
+      "samar": true,
+      "awal": 0,
+      "akhir": 4,
+      "c1": "#fafcff",
+      "c2": "#fafafa",
+      "redup": 25,
+      "logo": "assets/images/1797233251013-bliss.webp",
+      "logoMode": "ikut",
+      "logoWarna": "#ffffff",
+      "sembunyi": false,
+      "warnaTeks": "#011123",
+      "chip": "silver"
     },
     {
       "nama": "Fikri Saputra",
@@ -166,20 +241,23 @@ window.KartuRekeningConfig = {
       "c1": "#222222",
       "c2": "#666666",
       "redup": 25,
-      "logo": "assets/images/1797074315039-Gopay__Color___White_.png"
+      "logo": "assets/images/1797074315039-Gopay__Color___White_.png",
+      "logoMode": "ikut",
+      "logoWarna": "#ffffff",
+      "sembunyi": false
     },
     {
-      "nama": "Nama pemilik",
-      "bank": "Bank baru",
-      "rekening": "0000000000",
+      "nama": "Fikri Sapura",
+      "bank": "PosPay",
+      "rekening": "0199326471",
       "pesan": "",
       "gaya": "ungu",
-      "produk": "Saving",
-      "varian": "debit",
+      "produk": "PosPay",
+      "varian": "Late",
       "kategori": "E-Wallet",
       "tampilBank": "logo",
       "logoUkuran": 95,
-      "watermark": true,
+      "watermark": false,
       "samar": true,
       "awal": 0,
       "akhir": 4,
@@ -187,7 +265,59 @@ window.KartuRekeningConfig = {
       "c2": "#666666",
       "redup": 25,
       "jaringan": "",
-      "logo": "assets/images/1797074446994-Pospay__Color___White_.png"
+      "logo": "assets/images/1797074446994-Pospay__Color___White_.png",
+      "logoMode": "ikut",
+      "logoWarna": "#ffffff",
+      "sembunyi": false
+    },
+    {
+      "nama": "Fikri Saputra",
+      "bank": "Jago",
+      "rekening": "105948940143",
+      "pesan": "No.Telp : 746008980332737",
+      "gaya": "ungu",
+      "produk": "Jago",
+      "varian": "debit",
+      "kategori": "Bank",
+      "tampilBank": "logo",
+      "logoUkuran": 110,
+      "logoMode": "solid",
+      "logoWarna": "#ffffff",
+      "sembunyi": false,
+      "watermark": false,
+      "samar": true,
+      "awal": 0,
+      "akhir": 4,
+      "c1": "#222222",
+      "c2": "#666666",
+      "redup": 25,
+      "logo": "assets/images/1797232679324-Jago.png",
+      "tanpaHiasan": false
+    },
+    {
+      "nama": "Fikri Saputra",
+      "bank": "Superbank",
+      "rekening": "000014328272",
+      "pesan": "No.Telp : 746008980332737",
+      "gaya": "kustom",
+      "produk": "Debit",
+      "varian": "",
+      "kategori": "Bank",
+      "tampilBank": "logo",
+      "logoUkuran": 95,
+      "logoMode": "asli",
+      "logoWarna": "#ffffff",
+      "sembunyi": false,
+      "watermark": false,
+      "samar": true,
+      "awal": 0,
+      "akhir": 4,
+      "c1": "#02353b",
+      "c2": "#015b65",
+      "redup": 25,
+      "logo": "assets/images/1797232966766-Superbank.webp",
+      "tanpaHiasan": false,
+      "chip": ""
     }
   ],
   "tema": "auto",
@@ -251,7 +381,7 @@ window.KartuRekeningConfig = {
       "pola": "titik"
     },
     "color": "",
-    "radius": 30,
+    "radius": 15,
     "border": 0,
     "borderColor": "#ffffff",
     "shadow": 24,
@@ -429,5 +559,9 @@ window.KartuRekeningConfig = {
   },
   "popup": {
     "tema": "auto"
+  },
+  "warnaLogo": {
+    "mode": "asli",
+    "warna": "#ffffff"
   }
 };

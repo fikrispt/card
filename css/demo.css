@@ -18,10 +18,32 @@ button{cursor:pointer}
 button:hover{border-color:#8884}
 button:disabled{opacity:.3}
 #unduh{background:#fff;color:#111;font-weight:700}
-#pilih{display:flex;flex-wrap:wrap;gap:6px}
-#pilih button{display:flex;align-items:center;gap:7px}
-#pilih button.aktif{border-color:#fff;background:#ffffff1f}
-#pilih i{width:12px;height:12px;border-radius:4px}
+#pilih i{width:12px;height:12px;border-radius:4px;flex:none}
+.kat{margin:0 0 10px}
+.kat-judul{display:flex;align-items:center;gap:8px;padding:6px 4px;border-radius:8px;color:#9a9ca5;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+.kat-judul span{padding:1px 8px;border-radius:99px;background:#ffffff14;font-size:11px}
+.kat-isi{display:flex;flex-direction:column;gap:4px;min-height:36px}
+.kat-isi small{margin:0;padding:8px;border:1px dashed #ffffff26;border-radius:10px;text-align:center}
+.kat.tuju .kat-isi,.kat-judul.tuju{background:#3b82f622;outline:1px dashed #3b82f6}
+.kartu-baris{position:relative;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 8px;border:1px solid #ffffff1a;border-radius:10px;background:#ffffff0d;cursor:pointer}
+.kartu-baris:hover{border-color:#8884}
+.kartu-baris.aktif{border-color:#fff;background:#ffffff1f}
+.kartu-baris.seret{opacity:.35}
+.kartu-baris.atas::before,.kartu-baris.bawah::after{content:"";position:absolute;left:6px;right:6px;height:3px;border-radius:3px;background:#3b82f6}
+.kartu-baris.atas::before{top:-4px}
+.kartu-baris.bawah::after{bottom:-4px}
+.pegang{color:#8d8f98;font-size:17px;line-height:1;cursor:grab}
+.nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kartu-baris.sembunyi .nm{opacity:.45;text-decoration:line-through}
+.kartu-baris.sembunyi i{opacity:.35}
+.mata-kartu{display:grid;place-items:center;padding:5px;border:0;background:none}
+.mata-kartu svg{width:18px;height:18px}
+.kartu-baris.sembunyi .mata-kartu{color:#f59e0b}
+.tambah{margin-top:2px}
+.warna{display:flex;gap:6px;width:58%;min-width:0}
+.warna input[type=color]{flex:none;width:42px}
+.warna input[type=text]{flex:1;min-width:0;font-family:ui-monospace,Consolas,monospace;text-transform:lowercase}
+.warna input.salah{border-color:#ef4444}
 #pesan{margin:6px 0;color:#9fb4ff;font-size:13px}
 details{border:1px solid #ffffff14;border-radius:14px;margin:8px 0;padding:0 12px}
 summary{padding:12px 0;font-weight:700;cursor:pointer}

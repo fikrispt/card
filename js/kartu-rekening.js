@@ -14,6 +14,33 @@
     return e;
   }
   function src(p) { return /^(data:|https?:)/.test(p) ? p : base + p; }
+  function hexOk(h) { return /^#[0-9a-f]{6}$/i.test(h || ''); }
+  /* hasil '' = logo tampil dengan warna aslinya */
+  function warnaLogo(k, c) {
+    var m = k.logoMode || 'ikut', L = (c && c.warnaLogo) || {};
+    if (m === 'solid') return hexOk(k.logoWarna) ? k.logoWarna : '';
+    if (m === 'ikut' && L.mode === 'solid' && hexOk(L.warna)) return L.warna;
+    return '';
+  }
+  var nomorWarna = 0, NS = 'http://www.w3.org/2000/svg', XL = 'http://www.w3.org/1999/xlink';
+  /* Warna solid memakai filter SVG (alpha logo dipertahankan). Tidak butuh CORS seperti CSS mask. */
+  function gambarLogo(path, warna, pos, alt) {
+    if (!warna) {
+      var im = el('img'); im.src = src(path); im.alt = alt || ''; im.draggable = false;
+      im.style.objectFit = 'contain'; im.style.objectPosition = pos || 'center';
+      return im;
+    }
+    var id = 'kr-w' + (++nomorWarna), s = document.createElementNS(NS, 'svg'), fl = document.createElementNS(NS, 'filter'),
+      a = document.createElementNS(NS, 'feFlood'), b = document.createElementNS(NS, 'feComposite'), g = document.createElementNS(NS, 'image');
+    fl.setAttribute('id', id); fl.setAttribute('color-interpolation-filters', 'sRGB');
+    a.setAttribute('flood-color', warna); b.setAttribute('in2', 'SourceAlpha'); b.setAttribute('operator', 'in');
+    g.setAttribute('href', src(path)); g.setAttributeNS(XL, 'href', src(path));
+    g.setAttribute('width', '100%'); g.setAttribute('height', '100%'); g.setAttribute('filter', 'url(#' + id + ')');
+    g.setAttribute('preserveAspectRatio', ({ left: 'xMinYMid', right: 'xMaxYMid' }[pos] || 'xMidYMid') + ' meet');
+    if (alt) { s.setAttribute('role', 'img'); s.setAttribute('aria-label', alt); } else s.setAttribute('aria-hidden', 'true');
+    fl.append(a, b); s.append(fl, g);
+    return s;
+  }
 
   var FONT = { urban: 'Urbanist,system-ui,sans-serif', poppins: 'Poppins,system-ui,sans-serif', inter: 'Inter,system-ui,sans-serif', grotesk: '"Space Grotesk",sans-serif', quick: 'Quicksand,sans-serif', serif: 'Shrikhand,serif', mono: 'ui-monospace,Consolas,monospace' };
   function E(id, tipe, x, y, w, size, o) {
@@ -51,6 +78,13 @@
     geser: 'M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5',
     info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.1',
     gembok: 'M6 11h12v10H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11' };
+  var muatBagi;
+  function skripBagikan() {
+    return muatBagi || (muatBagi = new Promise(function (ok, gagal) {
+      var sc = document.createElement('script'); sc.src = base + 'js/bagikan.js';
+      sc.onload = ok; sc.onerror = function () { muatBagi = null; gagal(); }; document.head.appendChild(sc);
+    }));
+  }
   function siapkan(cfg) {
     var c = copy(cfg), P = PRESET.dompet, G = ['navy', 'toska', 'biru', 'oranye'];
     c.tema = c.tema || 'auto';
@@ -63,13 +97,14 @@
       k.kategori = k.kategori || 'Bank';
       if (c.kategori.indexOf(k.kategori) < 0) c.kategori.push(k.kategori);
       k.gaya = k.gaya || G[i % G.length];
-      var awalan = { tampilBank: 'logo', logoUkuran: 100, watermark: true, samar: !c.desain || c.desain.masker !== false, awal: 0, akhir: 4, c1: '#222222', c2: '#666666', redup: 25 };
+      var awalan = { tampilBank: 'logo', logoUkuran: 100, logoMode: 'ikut', logoWarna: '#ffffff', sembunyi: false, watermark: true, samar: !c.desain || c.desain.masker !== false, awal: 0, akhir: 4, c1: '#222222', c2: '#666666', redup: 25 };
       for (var x in awalan) if (k[x] === undefined) k[x] = awalan[x];
       if (k.produk === undefined) { k.produk = ['Paspor', 'Saving', 'Saving', 'Savings'][i % 4]; k.varian = i % 4 ? 'debit' : 'platinum debit'; }
     });
     c.desain = Object.assign(copy(P.kartu), c.desain);
     c.section = Object.assign(copy(P.section), c.section);
     c.popup = Object.assign({ tema: 'auto' }, c.popup);
+    c.warnaLogo = Object.assign({ mode: 'asli', warna: '#ffffff' }, c.warnaLogo);
     return c;
   }
   function url(p) { return 'url("' + src(p).replace(/"/g, '%22') + '")'; }
@@ -93,7 +128,8 @@
     return o.warna;
   }
   function kartu(k, cfg) {
-    var d = k.desain || cfg.desain, c = el('div', 'card');
+    var d = k.desain || cfg.desain, c = el('div', 'card'), wl = warnaLogo(k, cfg);
+    if (k.sembunyi) c.classList.add('sembunyi');
     c.style.background = bg(d.bg, k);
     c.style.color = k.warnaTeks || d.color || (d.bg.tipe === 'kartu' && k.teks) || (d.bg.tipe === 'tema' ? 'var(--fg)' : '#fff');
     c.style.borderRadius = 'min(' + d.radius / 5.45 + 'cqw,' + d.radius + 'px)';
@@ -123,7 +159,7 @@
         else b.append(el('i'), el('i'));
       } else if (e.tipe === 'watermark') {
         s.height = e.h + 'cqw';
-        if (k.logo) { var wm = el('img'); wm.src = src(k.logo); wm.alt = ''; wm.style.objectFit = 'contain'; b.append(wm); } 
+        if (k.logo) b.append(gambarLogo(k.logo, wl, 'center'));
       } else if (e.tipe === 'produk') { b.append(el('em', '', k.produk), el('small', '', ' ' + (k.varian || ''))); }
       else if (e.tipe === 'rekening' && k.samar) {
         var no = String(k.rekening).replace(/\s/g, ''), a = +k.awal || 0, z = +k.akhir || 0;
@@ -135,7 +171,8 @@
       } else if (e.tipe === 'logo' || e.tipe === 'foto') {
         s.height = e.h + 'cqw';
         if (e.tipe === 'logo') { s.transform = 'scale(' + (k.logoUkuran || 100) / 100 + ')'; s.transformOrigin = e.align + ' top'; }
-        if (k[e.tipe] && !(e.tipe === 'logo' && k.tampilBank === 'teks')) { var img = el('img'); img.src = src(k[e.tipe]); img.alt = ''; img.draggable = false; img.style.objectFit = e.tipe === 'logo' ? 'contain' : 'cover'; img.style.objectPosition = e.align; b.append(img); }
+        if (e.tipe === 'logo' && k.logo && k.tampilBank !== 'teks') b.append(gambarLogo(k.logo, wl, e.align));
+        else if (e.tipe === 'foto' && k.foto) { var img = el('img'); img.src = src(k.foto); img.alt = ''; img.draggable = false; img.style.objectFit = 'cover'; img.style.objectPosition = e.align; b.append(img); }
         else if (e.tipe === 'logo') { b.classList.add('teks-logo'); v = k.bank; }
         else { b.classList.add('kosong'); v = (k.nama || '?').charAt(0); }
       } else v = e.tipe === 'teks' || e.tipe === 'ikon' ? e.isi : k[e.tipe] || '';
@@ -157,6 +194,8 @@
   function mount(host, asli, opt) {
     opt = opt || {};
     var cfg = siapkan(asli);
+    /* kartu yang disembunyikan hanya terlihat di editor (opt.editing) */
+    function terlihat(k) { return !k.sembunyi || !!opt.editing; }
     if (host._kr) host._kr();
     var root = host.shadowRoot || host.attachShadow({ mode: 'open' });
     root.textContent = '';
@@ -189,7 +228,7 @@
       });
     }
     tulis();
-    var daftarKat = cfg.kategori.filter(function (x) { return cfg.kartu.some(function (k) { return k.kategori === x; }); });
+    var daftarKat = cfg.kategori.filter(function (x) { return cfg.kartu.some(function (k) { return k.kategori === x && terlihat(k); }); });
     var titik = el('div', 'titik');
     function isiTitik() {
       titik.textContent = '';
@@ -240,14 +279,21 @@
     [document.documentElement, document.body].forEach(function (n) { mo.observe(n, { attributes: true }); });
     mq.addEventListener('change', tema);
 
-    var awal = cfg.kartu[opt.start || 0] || cfg.kartu[0], kat, grup, n, loop;
+    var mulai = opt.start || 0;
+    if (!cfg.kartu[mulai] || !terlihat(cfg.kartu[mulai])) {
+      /* kartu awal tersembunyi: pakai kartu tampil pertama di kategori yang sama, kalau tidak ada yang pertama di mana pun */
+      var kt = cfg.kartu[mulai] && cfg.kartu[mulai].kategori, sama = -1, pertama = -1;
+      cfg.kartu.forEach(function (k, i) { if (!terlihat(k)) return; if (pertama < 0) pertama = i; if (sama < 0 && k.kategori === kt) sama = i; });
+      mulai = sama >= 0 ? sama : Math.max(0, pertama);
+    }
+    var awal = cfg.kartu[mulai], kat, grup, n, loop;
     function pakai(x) {
       kat = x; grup = [];
-      cfg.kartu.forEach(function (k, i) { if (k.kategori === x) grup.push(i); });
+      cfg.kartu.forEach(function (k, i) { if (k.kategori === x && terlihat(k)) grup.push(i); });
       n = grup.length; loop = cfg.loop && n > 2;
     }
     pakai(awal.kategori);
-    var pos = Math.max(0, grup.indexOf(opt.start || 0)), target = pos, raf = 0;
+    var pos = Math.max(0, grup.indexOf(mulai)), target = pos, raf = 0;
     isiTitik();
     var drag = null, moved = false, wheelAt = 0;
     var cards = cfg.kartu.map(function (k, i) {
@@ -362,7 +408,8 @@
       var x = el('button', 'tutup', '×'); x.setAttribute('aria-label', 'Tutup'); x.onclick = function () { dlg.close(); };
       var atas = el('header'), merek = el('span');
       if (k.logo && k.tampilBank !== 'teks') {
-        var wadah = el('i'), lg = el('img'); lg.src = src(k.logo); lg.alt = k.bank;
+        var wadah = el('i'), wlp = warnaLogo(k, cfg), lg = gambarLogo(k.logo, wlp, 'center', k.bank);
+        if (wlp) { var uk = new Image(); uk.onload = function () { lg.style.width = Math.min(130, 22 * uk.width / uk.height) + 'px'; }; uk.src = src(k.logo); }
         wadah.style.background = bg({ tipe: 'merek' }, k); wadah.append(lg); merek.append(wadah);
       } else merek.textContent = k.bank;
       atas.append(merek, x);
@@ -382,7 +429,31 @@
       };
       dlg.append(atas, el('p', 'nomor', mentah.replace(/(.{4})(?=.)/g, '$1 ')), el('h2', '', k.nama));
       if (k.pesan) dlg.append(el('p', 'catatan', k.pesan));
-      dlg.append(b, toast);
+      var bagi = el('button', 'bagi'); bagi.type = 'button'; bagi.setAttribute('aria-label', 'Bagikan kartu');
+      bagi.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+      var pesan = k.bank + ' - ' + k.nama + '\n' + (/wallet/i.test(k.kategori) ? 'No.Telp : ' : 'No.Rekening : ') + mentah;
+      var berkas = null, gagal = false;
+      function info(t) {
+        clearTimeout(tunda); toast.textContent = t; toast.classList.add('muncul');
+        tunda = setTimeout(function () { toast.classList.remove('muncul'); }, 3000);
+      }
+      /* gambar disiapkan sejak pop-up dibuka agar menu share langsung muncul saat diketuk */
+      skripBagikan().then(function () {
+        return window.KartuBagikan({ k: k, cfg: cfg, src: src, warnaLogo: warnaLogo(k, cfg), font: FONT, chip: CHIP, nir: NIR, gelap: dlg.dataset.tema === 'gelap',
+          gaya: k.gaya === 'kustom' ? [k.c1, k.c2, 'silver'] : GAYA[k.gaya] || GAYA.biru });
+      }).then(function (bl) { berkas = new File([bl], (k.bank + ' - ' + k.nama).replace(/[^\w -]/g, '') + '.png', { type: 'image/png' }); },
+        function () { gagal = true; });
+      bagi.onclick = function () {
+        if (gagal) return info('Gambar gagal dibuat. Coba dari web yang sudah online.');
+        if (!berkas) return info('Menyiapkan gambar, ketuk lagi');
+        salin(pesan).catch(function () {});
+        var data = { files: [berkas], text: pesan };
+        if (navigator.canShare && navigator.canShare(data)) return navigator.share(data).catch(function () {});
+        var a = el('a'); a.href = URL.createObjectURL(berkas); a.download = berkas.name; a.click();
+        info('PNG diunduh, teks disalin');
+      };
+      var aksi = el('div', 'aksi'); aksi.append(b, bagi);
+      dlg.append(aksi, toast);
       if (opt.bingkai) { dlg.className = 'bingkai'; dlg.show(); } else dlg.showModal();
     }
     dlg.onclick = function (e) {
@@ -395,7 +466,7 @@
     host._kr = function () { ro.disconnect(); mo.disconnect(); mq.removeEventListener('change', tema); cancelAnimationFrame(raf); };
     if (opt.editing) stage.classList.add('edit');
     return {
-      ke: function (i) { if (cfg.kartu[i].kategori !== kat) return ganti(cfg.kartu[i].kategori, i); var d = offset(i); go(Math.round(target + d)); },
+      ke: function (i) { if (!terlihat(cfg.kartu[i])) return; if (cfg.kartu[i].kategori !== kat) return ganti(cfg.kartu[i].kategori, i); var d = offset(i); go(Math.round(target + d)); },
       segarkan: function (v) {
         v = siapkan(v);
         cards.forEach(function (c, i) {
@@ -406,7 +477,7 @@
           c.replaceChildren.apply(c, baru.childNodes);
           c.setAttribute('aria-label', v.kartu[i].nama + ', ' + v.kartu[i].bank);
         });
-        cfg.efek = v.efek; cfg.desain = v.desain; cfg.teks = v.teks; tulis();
+        cfg.efek = v.efek; cfg.desain = v.desain; cfg.teks = v.teks; cfg.warnaLogo = v.warnaLogo; tulis();
       },
       tandai: function (id) { cards.forEach(function (c) { c.querySelectorAll('.el').forEach(function (e) { e.classList.toggle('sel', e.dataset.id === id); }); }); }
     };

@@ -50,9 +50,40 @@
     d.ontoggle = function () { buka[judul] = d.open; };
     return d;
   }
+  /* Warna: kotak pemilih + kolom kode hex (#rrggbb), seperti Photoshop. #rgb dan tanpa # juga diterima. */
+  function hex(v, pendek) {
+    v = String(v || '').trim().replace(/^#?/, '#').toLowerCase();
+    if (pendek && /^#[0-9a-f]{3}$/.test(v)) v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+    return /^#[0-9a-f]{6}$/.test(v) ? v : null;
+  }
+  function kodeWarna(lab, label, obj, key, opsi, penuh) {
+    var kosong = opsi === 'kosong', w = el('span', '', lab), sw = el('input', '', w), tx = el('input', '', w);
+    w.className = 'warna'; sw.type = 'color'; tx.type = 'text'; tx.spellcheck = false;
+    tx.placeholder = kosong ? 'otomatis' : '#rrggbb'; tx.setAttribute('aria-label', label + ' (kode hex)'); sw.setAttribute('aria-label', label + ' (pemilih warna)');
+    function tampilkan(v) { tx.value = v || ''; sw.value = hex(v) || '#ffffff'; tx.classList.remove('salah'); }
+    function terapkan(v) { obj()[key] = v; sw.value = v || '#ffffff'; if (!penuh) segar(); }
+    function selesai() { if (penuh) return ulang(); simpan(); daftar(); }
+    tampilkan(obj()[key]);
+    sw.oninput = function () { tx.value = sw.value; tx.classList.remove('salah'); terapkan(sw.value); };
+    sw.onchange = selesai;
+    tx.oninput = function () {
+      var h = hex(tx.value);
+      if (!tx.value.trim() && kosong) { tx.classList.remove('salah'); return terapkan(''); }
+      tx.classList.toggle('salah', !h);
+      if (h) terapkan(h);
+    };
+    tx.onchange = function () {
+      var h = hex(tx.value, true);
+      if (!h && !(kosong && !tx.value.trim())) return tampilkan(obj()[key]);
+      if (h && h !== obj()[key]) terapkan(h);
+      tampilkan(h || ''); selesai();
+    };
+  }
   /* obj() = objek yang diedit; penuh = perlu pasang ulang */
   function isian(par, label, obj, key, tipe, opsi, penuh) {
-    var i = el(tipe === 'select' ? 'select' : 'input', '', el('label', label, par));
+    var lab = el('label', label, par);
+    if (tipe === 'color') return kodeWarna(lab, label, obj, key, opsi, penuh);
+    var i = el(tipe === 'select' ? 'select' : 'input', '', lab);
     if (tipe === 'select') opsi.forEach(function (o) { el('option', o[1], i).value = o[0]; });
     else i.type = tipe;
     if (tipe === 'range') { i.min = opsi[0]; i.max = opsi[1]; i.step = opsi[2] || 1; }
@@ -84,16 +115,58 @@
     var d = el('div', '', par); d.className = 'baris';
     list.forEach(function (t) { el('button', t[0], d).onclick = t[1]; });
   }
+  function mataSvg(coret) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' + (coret ? '<path d="M3 3l18 18"/>' : '') + '</svg>';
+  }
+  /* Daftar kartu per kategori. Seret baris untuk mengubah urutan atau memindah kategori. */
   function daftar() {
-    var w = $('pilih'); w.textContent = '';
-    cfg.kartu.forEach(function (k, i) {
-      var b = el('button', '', w), t = el('i', '', b);
-      t.style.background = K.kartu(k, Object.assign({}, cfg, { desain: Object.assign({}, cfg.desain, { template: '' }) })).style.background;
-      b.append(k.bank || k.nama);
-      if (i === pilih) b.className = 'aktif';
-      b.onclick = function () { pilih = i; api.ke(i); panel(); };
+    var w = $('pilih'), dari = null; w.textContent = '';
+    var dasar = Object.assign({}, cfg, { desain: Object.assign({}, cfg.desain, { template: '' }) });
+    function bersih() { Array.prototype.forEach.call(w.querySelectorAll('.atas,.bawah,.tuju'), function (n) { n.classList.remove('atas', 'bawah', 'tuju'); }); }
+    function pindah(k, target, sesudah, kat) {
+      if (target === k) return;
+      var dipilih = akun(); cfg.kartu.splice(cfg.kartu.indexOf(k), 1); k.kategori = kat;
+      if (target) { var j = cfg.kartu.indexOf(target); cfg.kartu.splice(sesudah ? j + 1 : j, 0, k); }
+      else { var akhir = -1; cfg.kartu.forEach(function (x, i) { if (x.kategori === kat) akhir = i; }); cfg.kartu.splice(akhir + 1, 0, k); }
+      pilih = cfg.kartu.indexOf(dipilih); ulang();
+    }
+    cfg.kategori.forEach(function (nama) {
+      var isi = cfg.kartu.filter(function (k) { return k.kategori === nama; });
+      var g = el('section', '', w), h = el('div', '', g), ul = el('div', '', g);
+      g.className = 'kat'; h.className = 'kat-judul'; ul.className = 'kat-isi';
+      el('b', nama, h); el('span', String(isi.length), h);
+      h.ondragover = function (ev) { if (!dari) return; ev.preventDefault(); ev.stopPropagation(); bersih(); h.classList.add('tuju'); };
+      h.ondrop = function (ev) { ev.preventDefault(); ev.stopPropagation(); if (dari) pindah(dari, isi[0] || null, false, nama); };
+      g.ondragover = function (ev) { if (!dari) return; ev.preventDefault(); bersih(); g.classList.add('tuju'); };
+      g.ondrop = function (ev) { ev.preventDefault(); if (dari) pindah(dari, null, false, nama); };
+      if (!isi.length) el('small', 'Kosong. Seret kartu ke sini.', ul);
+      isi.forEach(function (k) {
+        var i = cfg.kartu.indexOf(k), r = el('div', '', ul);
+        r.className = 'kartu-baris' + (i === pilih ? ' aktif' : '') + (k.sembunyi ? ' sembunyi' : '');
+        r.draggable = true;
+        el('span', '⠿', r).className = 'pegang';
+        el('i', '', r).style.background = K.kartu(k, dasar).style.background;
+        el('span', k.bank || k.nama, r).className = 'nm';
+        var m = el('button', '', r), judul = k.sembunyi ? 'Tampilkan kartu di web' : 'Sembunyikan kartu dari web';
+        m.type = 'button'; m.className = 'mata-kartu'; m.title = judul; m.setAttribute('aria-label', judul); m.setAttribute('aria-pressed', !!k.sembunyi);
+        m.innerHTML = mataSvg(k.sembunyi);
+        m.onclick = function (ev) { ev.stopPropagation(); k.sembunyi = !k.sembunyi; ulang(); };
+        r.onclick = function () { pilih = i; api.ke(i); panel(); };
+        r.ondragstart = function (ev) { dari = k; ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', k.bank || ''); setTimeout(function () { r.classList.add('seret'); }); };
+        r.ondragend = function () { dari = null; r.classList.remove('seret'); bersih(); };
+        r.ondragover = function (ev) {
+          if (!dari || dari === k) return;
+          ev.preventDefault(); ev.stopPropagation(); bersih();
+          var b = r.getBoundingClientRect(); r.classList.add(ev.clientY > b.top + b.height / 2 ? 'bawah' : 'atas');
+        };
+        r.ondrop = function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          var b = r.getBoundingClientRect(); if (dari) pindah(dari, k, ev.clientY > b.top + b.height / 2, nama);
+        };
+      });
     });
-    el('button', '+ Kartu', w).onclick = function () {
+    var tb = el('button', '+ Kartu', w); tb.className = 'tambah';
+    tb.onclick = function () {
       cfg.kartu.push({ nama: 'Nama pemilik', bank: 'Bank baru', rekening: '0000000000', pesan: '', gaya: 'ungu', produk: 'Saving', varian: 'debit' });
       cfg.kartu[cfg.kartu.length - 1].kategori = cfg.kartu[pilih].kategori;
       pilih = cfg.kartu.length - 1; ulang();
@@ -131,7 +204,7 @@
       var x = nb.value.trim();
       if (x && cfg.kategori.indexOf(x) < 0) { cfg.kategori.push(x); simpan(); panel(); }
     };
-    el('small', 'Kategori tampil setelah berisi kartu. Pindahkan kartu lewat Data rekening.', kg);
+    el('small', 'Kategori tampil setelah berisi kartu. Pindahkan kartu dengan menyeretnya di daftar atas, atau lewat Data rekening.', kg);
 
     var h = grup('Sembunyikan nomor');
     var mata = el('button', '', h); mata.className = 'mata';
@@ -153,18 +226,30 @@
       el('small', 'Ukuran ideal 1810 × 1000 px.', t);
       isian(t, 'Gelapkan gambar', akun, 'redup', 'range', [0, 70, 5]);
     }
-    isian(t, 'Warna teks', akun, 'warnaTeks', 'color');
+    isian(t, 'Warna teks', akun, 'warnaTeks', 'color', 'kosong');
     tombol(t, [['Warna teks otomatis', function () { akun().warnaTeks = ''; ubah(); panel(); }]]);
     isian(t, 'Sembunyikan chip & ikon', akun, 'tanpaHiasan', 'checkbox');
     isian(t, 'Chip', akun, 'chip', 'select', [['', 'otomatis'], ['silver', 'silver'], ['gold', 'gold']]);
     isian(t, 'Tampilan bank', akun, 'tampilBank', 'select', [['logo', 'Logo'], ['teks', 'Teks']]);
     isian(t, 'Logo bank', akun, 'logo', 'file');
+    isian(t, 'Warna logo', akun, 'logoMode', 'select', [['ikut', 'Ikut semua kartu'], ['asli', 'Warna asli'], ['solid', 'Solid (kode hex)']]);
+    if (akun().logoMode === 'solid') isian(t, 'Kode warna logo', akun, 'logoWarna', 'color');
+    tombol(t, [['Terapkan warna logo ini ke semua kartu', function () { var x = akun(); cfg.kartu.forEach(function (k) { k.logoMode = x.logoMode; k.logoWarna = x.logoWarna; }); ulang(); }]]);
     isian(t, 'Ukuran logo / teks', akun, 'logoUkuran', 'range', [50, 180, 5]);
     isian(t, 'Logo di latar kartu', akun, 'watermark', 'checkbox');
     if (!akun().logo) el('small', 'Upload logo bank dulu. Tanpa logo yang tampil teks.', t);
     isian(t, 'Logo jaringan', akun, 'jaringan', 'file');
     tombol(t, [['Duplikat', function () { cfg.kartu.splice(pilih + 1, 0, JSON.parse(JSON.stringify(akun()))); pilih++; ulang(); }],
       ['Hapus kartu', function () { if (cfg.kartu.length > 1) { cfg.kartu.splice(pilih, 1); pilih = 0; ulang(); } }]]);
+
+    var wg = grup('Warna logo semua kartu'), WG = function () { return cfg.warnaLogo; };
+    isian(wg, 'Warna logo', WG, 'mode', 'select', [['asli', 'Warna asli'], ['solid', 'Solid (kode hex)']]);
+    if (cfg.warnaLogo.mode === 'solid') isian(wg, 'Kode warna logo', WG, 'warna', 'color');
+    tombol(wg, [['Putih solid', function () { cfg.warnaLogo = { mode: 'solid', warna: '#ffffff' }; ubah(); panel(); }],
+      ['Hitam solid', function () { cfg.warnaLogo = { mode: 'solid', warna: '#000000' }; ubah(); panel(); }],
+      ['Warna asli', function () { cfg.warnaLogo.mode = 'asli'; ubah(); panel(); }]]);
+    tombol(wg, [['Semua kartu ikut pengaturan ini', function () { cfg.kartu.forEach(function (k) { k.logoMode = 'ikut'; }); ubah(); panel(); }]]);
+    el('small', 'Berlaku untuk kartu yang Warna logo-nya "Ikut semua kartu". Kartu tertentu bisa diatur sendiri di Tampilan kartu ini. Warna solid memakai bentuk logo (transparan tetap transparan).', wg);
 
     var p = grup('Posisi & ukuran'), list = cfg.desain.elemen, e = elemen(); eid = e.id;
     var s = el('select', '', el('label', 'Elemen', p));
@@ -176,7 +261,7 @@
     isian(p, 'Atas–bawah', elemen, 'y', 'range', [-10, 100]);
     isian(p, 'Lebar', elemen, 'w', 'range', [4, 100]);
     if (/logo|foto|chip|nirkontak|jaringan|watermark/.test(e.tipe)) isian(p, 'Tinggi', elemen, 'h', 'range', [4, 60]);
-    else { isian(p, 'Ukuran huruf', elemen, 'size', 'range', [2, 12, 0.2]); isian(p, 'Warna huruf', elemen, 'color', 'color'); }
+    else { isian(p, 'Ukuran huruf', elemen, 'size', 'range', [2, 12, 0.2]); isian(p, 'Warna huruf', elemen, 'color', 'color', 'kosong'); }
     var geser = function (n) { var i = list.indexOf(e), j = i + n; if (list[j]) { list[i] = list[j]; list[j] = e; ubah(); } };
     tombol(p, [['Ke depan', function () { geser(1); }], ['Ke belakang', function () { geser(-1); }],
       ['Duplikat', function () { var b = Object.assign({}, e, { id: e.tipe + Date.now().toString(36), y: e.y + 6 }); list.push(b); eid = b.id; ubah(); panel(); }]]);
@@ -192,7 +277,7 @@
     isian(x, 'Ukuran', it, 'ukuran', 'range', [10, 44]);
     isian(x, 'Jarak huruf', it, 'spasi', 'range', [0, .3, .01]);
     isian(x, 'Jarak atas', it, 'jarak', 'range', [0, 48]);
-    isian(x, 'Warna', it, 'warna', 'color');
+    isian(x, 'Warna', it, 'warna', 'color', 'kosong');
     tombol(x, [['Warna ikut tema', function () { it().warna = ''; ubah(); panel(); }]]);
     isian(x, 'Rata teks (semua)', TX, 'rata', 'select', [['left', 'kiri'], ['center', 'tengah'], ['right', 'kanan']]);
     isian(x, 'Ikon teks bawah', TX, 'ikon', 'select', [['', 'tanpa ikon'], ['tap', 'ketuk'], ['geser', 'geser'], ['info', 'info'], ['gembok', 'gembok']]);
