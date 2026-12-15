@@ -1,6 +1,6 @@
 # Rekening Card
 
-Widget kartu rekening dan e-wallet: tumpukan kartu yang bisa di-scroll, kategori, salin nomor, bagikan sebagai gambar, dan editor visual. Vanilla HTML/CSS/JS tanpa backend.
+Widget kartu rekening dan e-wallet: tumpukan kartu yang bisa di-scroll, kategori, pop-up detail (nomor berputar, salin, QR, bagikan, unduh), dan editor visual. Vanilla HTML/CSS/JS tanpa backend.
 
 ## Pasang
 Unggah folder ke hosting HTTPS (mis. GitHub Pages), lalu di web mana pun:

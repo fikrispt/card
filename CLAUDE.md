@@ -16,6 +16,7 @@
 - Struktur: tiap jenis file punya folder (`css/`, `js/`, `json/`, `html/`, `assets/<kategori>/`). Buat `json/` atau `html/` hanya bila ada isinya.
 - `js/config.js` berisi data asli pemilik. **Jangan menimpanya** kecuali diminta. Sebelum mengubahnya, minta versi terbaru milik pemilik.
 - Perubahan tampilan kartu di `js/kartu-rekening.js` harus disamakan di `js/bagikan.js` (PNG digambar terpisah).
+- Animasi pop-up (`popup()`) wajib menghormati `prefers-reduced-motion`, dan penutupan selalu lewat `tutup()` (animasi keluar), bukan `dlg.close()` langsung.
 - Jangan menggambar ulang logo merek; pemilik mengunggah file logonya.
 - Setiap pengaturan warna di editor memakai kolom kode hex (`#rrggbb`) plus pemilih (`kodeWarna()` di `js/demo.js`). Jangan menambah `<input type=color>` polos (permintaan pemilik).
 - Data identitas (KTP, BPJS, PIN, OTP) tidak boleh dimasukkan ke proyek (situs statis bersifat publik).

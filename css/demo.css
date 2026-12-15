@@ -61,3 +61,6 @@ input[type=checkbox]:checked::after{transform:translateX(17px)}
 .baris{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 option{background:#1b1c20}
 @media (max-width:800px){body{display:block;height:auto}main{min-height:600px}aside{overflow:visible}}
+textarea{font:inherit;color:#ececef;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:10px;padding:8px 11px}
+label.panjang{flex-direction:column;align-items:stretch;gap:6px}
+label.panjang textarea{width:100%;min-height:96px;resize:vertical;line-height:1.5}

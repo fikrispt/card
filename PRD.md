@@ -8,7 +8,7 @@ Section "metode pembayaran" untuk web pribadi atau web orang lain, dipasang lewa
 - Desain kartu mengikuti referensi pemilik: produk kiri atas, logo/teks bank kanan atas, chip, nirkontak, nomor, nama, lingkaran jaringan kanan bawah.
 - Kategori (Bank, E-Wallet, bisa ditambah) dengan tab minimalis beranimasi.
 - Pop-up modern minimalis, hanya putih/hitam mengikuti tema, **selalu di tengah** (juga di HP).
-- Pop-up: logo atau teks bank (sama dengan kartu), nomor lengkap, nama, catatan, Salin (status + toast), Bagikan.
+- Pop-up: muncul dan menutup dengan gerak ala Dynamic Island. Urutan isi: kartu, nomor lengkap dengan angka berputar + ikon salin (status + toast), atas nama dan bank, keterangan (catatan + paragraf tambahan), QR nomor di pojok kanan bawah, lalu tombol Bagikan dan Unduh sebagai ikon terpisah. Hirarki harus rapi dan teratur.
 - Bagikan: PNG sesuai desain kartu + teks `Bank - Nama` / `No.Rekening : …` (e-wallet: `No.Telp : …`).
 - Nomor bisa disamarkan per kartu (atur angka awal/akhir terlihat).
 - Kartu: warna preset, kustom, atau gambar unggahan; logo bisa diatur ukurannya; watermark logo on/off.
@@ -25,6 +25,8 @@ Daftar kartu terkelompok per kategori (Bank, E-Wallet, dst.); kartu bisa diseret
 ## Keputusan dan alasan
 | Keputusan | Alasan |
 |---|---|
+| QR berisi nomor polos, dibuat `js/qr.js` sendiri | Tanpa dependensi; QR tidak bisa menyalin otomatis, pemindai yang menawarkan Salin |
+| Buka dari pil di atas layar, tutup terbalik | Meniru Dynamic Island; tidak bergantung posisi kartu yang diklik |
 | Pop-up di tengah, bukan bottom sheet | Jari lebih mudah menjangkau area kartu yang baru diketuk |
 | Pop-up hanya putih/hitam | Netral di web mana pun; versi berwarna dinilai kaku |
 | Tanpa kartu profil, banner, layout daftar | Ditolak pemilik; yang diminta hanya desain kartunya |

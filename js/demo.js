@@ -83,8 +83,9 @@
   function isian(par, label, obj, key, tipe, opsi, penuh) {
     var lab = el('label', label, par);
     if (tipe === 'color') return kodeWarna(lab, label, obj, key, opsi, penuh);
-    var i = el(tipe === 'select' ? 'select' : 'input', '', lab);
+    var i = el(tipe === 'select' ? 'select' : tipe === 'textarea' ? 'textarea' : 'input', '', lab);
     if (tipe === 'select') opsi.forEach(function (o) { el('option', o[1], i).value = o[0]; });
+    else if (tipe === 'textarea') { lab.className = 'panjang'; i.rows = 5; i.placeholder = opsi || ''; }
     else i.type = tipe;
     if (tipe === 'range') { i.min = opsi[0]; i.max = opsi[1]; i.step = opsi[2] || 1; }
     var val = obj()[key];
@@ -185,6 +186,8 @@
     var a = grup('Data rekening');
     [['Nama pemilik', 'nama'], ['Bank', 'bank'], ['No. rekening', 'rekening'], ['Catatan', 'pesan'], ['Produk', 'produk'], ['Varian', 'varian']]
       .forEach(function (f) { isian(a, f[0], akun, f[1], 'text'); });
+    isian(a, 'Keterangan di pop-up', akun, 'keterangan', 'textarea', 'Satu baris = satu paragraf');
+    el('small', 'Tampil di bawah nomor pada pop-up, setelah Catatan. Tekan Enter untuk paragraf baru.', a);
     isian(a, 'Kategori', akun, 'kategori', 'select', cfg.kategori.map(function (x) { return [x, x]; }), true);
 
     var kg = grup('Kategori');
@@ -287,6 +290,7 @@
     isian(u, 'Sudut kartu', D, 'radius', 'range', [0, 48]);
     isian(u, 'Scroll berputar', C, 'loop', 'checkbox', null, true);
     isian(u, 'Tema pop-up', function () { return cfg.popup; }, 'tema', 'select', [['auto', 'ikut website'], ['terang', 'putih'], ['gelap', 'hitam']], true);
+    isian(u, 'QR salin nomor di pop-up', function () { return cfg.popup; }, 'qr', 'checkbox', null, true);
     isian(u, 'Latar section', S, 'tipe', 'select', [['transparan', 'transparan'], ['solid', 'warna'], ['gradasi', 'gradasi'], ['gambar', 'gambar'], ['pola', 'pola']], true);
     if (cfg.section.tipe !== 'transparan') { isian(u, 'Warna latar', S, 'warna', 'color', null, true); isian(u, 'Warna kedua', S, 'warna2', 'color', null, true); }
     if (cfg.section.tipe === 'gambar') isian(u, 'Gambar latar', S, 'gambar', 'file', null, true);

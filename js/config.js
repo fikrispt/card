@@ -9,6 +9,56 @@ window.KartuRekeningConfig = {
   "kartu": [
     {
       "nama": "Fikri Saputra",
+      "bank": "mtix",
+      "rekening": "628980332737",
+      "pesan": "",
+      "gaya": "kustom",
+      "produk": "Cinema",
+      "varian": "XXI",
+      "kategori": "Others",
+      "tampilBank": "logo",
+      "logoUkuran": 95,
+      "logoMode": "asli",
+      "logoWarna": "#ffffff",
+      "sembunyi": false,
+      "watermark": false,
+      "samar": true,
+      "awal": 0,
+      "akhir": 4,
+      "c1": "#121411",
+      "c2": "#053734",
+      "redup": 25,
+      "logo": "assets/images/1797305479990-mtix.png",
+      "tanpaHiasan": false,
+      "chip": ""
+    },
+    {
+      "nama": "Fikri Saputra",
+      "bank": "mtix",
+      "rekening": "628980332737",
+      "pesan": "",
+      "gaya": "kustom",
+      "produk": "VIP",
+      "varian": "+",
+      "kategori": "Others",
+      "tampilBank": "logo",
+      "logoUkuran": 80,
+      "logoMode": "asli",
+      "logoWarna": "#ffffff",
+      "sembunyi": false,
+      "watermark": false,
+      "samar": true,
+      "awal": 0,
+      "akhir": 4,
+      "c1": "#031434",
+      "c2": "#041e50",
+      "redup": 25,
+      "logo": "assets/images/1797305691681-TIXID__White_.png",
+      "tanpaHiasan": false,
+      "chip": ""
+    },
+    {
+      "nama": "Fikri Saputra",
       "bank": "SeaBank",
       "rekening": "901069371035",
       "pesan": "",
@@ -172,7 +222,7 @@ window.KartuRekeningConfig = {
     },
     {
       "nama": "Fikri Saputra",
-      "bank": "Alfagif",
+      "bank": "Alfagift",
       "rekening": "08980332737",
       "pesan": "Code : 9999990088265342",
       "kategori": "Member",
@@ -247,7 +297,7 @@ window.KartuRekeningConfig = {
       "sembunyi": false
     },
     {
-      "nama": "Fikri Sapura",
+      "nama": "Fikri Saputra",
       "bank": "PosPay",
       "rekening": "0199326471",
       "pesan": "",
@@ -558,7 +608,8 @@ window.KartuRekeningConfig = {
     "padding": 0
   },
   "popup": {
-    "tema": "auto"
+    "tema": "auto",
+    "qr": true
   },
   "warnaLogo": {
     "mode": "asli",
