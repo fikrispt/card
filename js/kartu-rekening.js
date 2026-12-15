@@ -113,13 +113,13 @@
       k.kategori = k.kategori || 'Bank';
       if (c.kategori.indexOf(k.kategori) < 0) c.kategori.push(k.kategori);
       k.gaya = k.gaya || G[i % G.length];
-      var awalan = { tampilBank: 'logo', logoUkuran: 100, logoMode: 'ikut', logoWarna: '#ffffff', sembunyi: false, watermark: true, samar: !c.desain || c.desain.masker !== false, awal: 0, akhir: 4, c1: '#222222', c2: '#666666', redup: 25 };
+      var awalan = { tampilBank: 'logo', logoUkuran: 100, logoMode: 'ikut', logoWarna: '#ffffff', sembunyi: false, popupQR: true, popupInfo: true, popupSub: true, popupCatatan: true, popupBagikan: true, popupUnduh: true, popupBayangan: true, watermark: true, samar: !c.desain || c.desain.masker !== false, awal: 0, akhir: 4, c1: '#222222', c2: '#666666', redup: 25 };
       for (var x in awalan) if (k[x] === undefined) k[x] = awalan[x];
       if (k.produk === undefined) { k.produk = ['Paspor', 'Saving', 'Saving', 'Savings'][i % 4]; k.varian = i % 4 ? 'debit' : 'platinum debit'; }
     });
     c.desain = Object.assign(copy(P.kartu), c.desain);
     c.section = Object.assign(copy(P.section), c.section);
-    c.popup = Object.assign({ tema: 'auto', qr: true }, c.popup);
+    c.popup = Object.assign({ tema: 'auto', animasi: 'island', bayanganKartu: true, bayanganPanel: true, blur: true, angkaGulir: true, chip: true, info: true, sub: true, catatan: true, qr: true, bagikan: true, unduh: true }, c.popup);
     c.warnaLogo = Object.assign({ mode: 'asli', warna: '#ffffff' }, c.warnaLogo);
     return c;
   }
@@ -418,40 +418,55 @@
       return ok ? Promise.resolve() : Promise.reject();
     }
     var tutupAktif = null;
-    /* Pop-up detail: membuka seperti Dynamic Island (pil di atas layar melebar jadi panel), menutup dengan arah sebaliknya. */
+    var idle = window.requestIdleCallback ? function (f) { requestIdleCallback(f, { timeout: 2500 }); } : function (f) { setTimeout(f, 80); };
+    /* skrip pop-up dimuat saat browser senggang supaya klik pertama tidak menunggu unduhan dan parsing */
+    idle(function () { skripBagikan().catch(function () {}); skripQR().catch(function () {}); });
+
+    /* Pop-up detail. Hanya transform dan opacity yang dianimasikan di isi (jalur GPU); satu-satunya clip-path ada di lapisan latar polos. */
     function popup(k) {
       if (dlg.open) dlg.close();
-      var T = cfg.popup.tema, mentah = String(k.rekening).replace(/\s/g, ''), kelompok = mentah.replace(/(.{4})(?=.)/g, '$1 '),
+      var P = cfg.popup, mentah = String(k.rekening).replace(/\s/g, ''), kelompok = mentah.replace(/(.{4})(?=.)/g, '$1 '),
         wallet = /wallet/i.test(k.kategori), jenis = wallet ? 'nomor HP' : 'nomor rekening',
-        kurang = matchMedia('(prefers-reduced-motion: reduce)').matches, aktif = [], menutup = false, tToast;
+        kurang = matchMedia('(prefers-reduced-motion: reduce)').matches,
+        mode = kurang || P.animasi === 'mati' ? 'mati' : P.animasi === 'halus' ? 'halus' : 'island',
+        gulirOn = P.angkaGulir !== false && !kurang,
+        on = function (g, kk) { return P[g] !== false && k[kk] !== false; },
+        qrOn = on('qr', 'popupQR'), infoOn = on('info', 'popupInfo'), subOn = on('sub', 'popupSub'), catOn = on('catatan', 'popupCatatan'),
+        bagiOn = on('bagikan', 'popupBagikan'), unduhOn = on('unduh', 'popupUnduh'), bayangKartu = on('bayanganKartu', 'popupBayangan'),
+        aktif = [], menutup = false, tToast, noop = function () {};
       dlg.textContent = ''; dlg.className = opt.bingkai ? 'bingkai' : '';
-      dlg.dataset.tema = T === 'auto' ? (gelap(host, cfg.tema) ? 'gelap' : 'terang') : T;
-      var panel = el('div', 'isl'), pil = el('div', 'isl-pil'), toast = el('div', 'toast'), noop = function () {};
-      toast.setAttribute('role', 'status');
+      dlg.dataset.tema = P.tema === 'auto' ? (gelap(host, cfg.tema) ? 'gelap' : 'terang') : P.tema;
+      dlg.dataset.blur = P.blur === false ? 'off' : 'on';
+      var sombra = P.bayanganPanel === false ? null : el('div', 'isl-sombra'), panel = el('div', 'isl'), bg = el('div', 'isl-bg'), pil = el('div', 'isl-pil'),
+        isi = el('div', 'isl-isi'), toast = el('div', 'toast');
+      toast.setAttribute('role', 'status'); bg.append(pil);
       function info(t, ok) {
         clearTimeout(tToast); toast.innerHTML = ok ? IKON.cek : ''; toast.append(t); toast.classList.add('muncul');
         tToast = setTimeout(function () { toast.classList.remove('muncul'); }, 2400);
       }
       function sukses(b, asal) { b.classList.add('sukses'); b.innerHTML = IKON.cek; setTimeout(function () { b.classList.remove('sukses'); b.innerHTML = asal; }, 2000); }
 
-      /* 1. bilah atas: kategori + tutup */
+      /* 1. label kategori + tutup */
       var bar = el('div', 'isl-bar'), x = el('button', 'tutup');
       x.type = 'button'; x.setAttribute('aria-label', 'Tutup'); x.innerHTML = IKON.tutup;
-      bar.append(el('span', 'isl-chip', k.kategori || 'Kartu'), x);
+      if (P.chip !== false) bar.append(el('span', 'isl-chip', k.kategori || 'Kartu'));
+      bar.append(x);
 
-      /* 2. kartu (tampil paling dulu) */
-      var kw = el('div', 'isl-kartu'), kc = kartu(k, cfg); kc.setAttribute('aria-hidden', 'true'); kw.append(kc);
+      /* 2. kartu */
+      var kw = el('div', 'isl-kartu'), kc = kartu(k, cfg); kc.setAttribute('aria-hidden', 'true');
+      if (!bayangKartu) kc.style.boxShadow = 'none';
+      kw.append(kc);
 
-      /* 3. nomor: angka berputar + tombol salin */
+      /* 3. nomor dengan angka berputar + ikon salin */
       var nb = el('div', 'isl-nb'), row = el('div', 'isl-nomor'), roll = el('div', 'roll'), strips = [];
       roll.setAttribute('role', 'img'); roll.setAttribute('aria-label', kelompok); roll.style.setProperty('--n', kelompok.length);
+      var deret = []; for (var q0 = 0; q0 < 20; q0++) deret.push(q0 % 10);
+      deret = deret.join('\n');                                        /* satu node teks per kolom, bukan 20 elemen */
       kelompok.split('').forEach(function (ch) {
         if (ch === ' ') return roll.append(el('span', 'sp'));
         if (!/\d/.test(ch)) return roll.append(el('span', 'kar', ch));
-        var dg = el('span', 'dg'), st = el('span', 'st');
-        dg.setAttribute('aria-hidden', 'true');
-        for (var n = 0; n < 20; n++) st.append(el('i', '', String(n % 10)));
-        dg.append(st); roll.append(dg); strips.push([st, +ch]);
+        var dg = el('span', 'dg'), st = el('span', 'st', deret);
+        dg.setAttribute('aria-hidden', 'true'); dg.append(st); roll.append(dg); strips.push([st, +ch]);
       });
       var sb = el('button', 'isl-salin'); sb.type = 'button'; sb.title = 'Salin ' + jenis; sb.setAttribute('aria-label', 'Salin ' + jenis); sb.innerHTML = IKON.salin;
       row.append(roll, sb);
@@ -460,66 +475,92 @@
         salin(mentah).then(function () { sukses(sb, IKON.salin); info('Berhasil disalin', true); }, function () { info('Gagal menyalin, salin manual'); });
       }
       sb.onclick = salinNomor;
+      var blok = [bar, kw, nb];
 
-      /* 4. atas nama + bank */
-      var meta = el('div', 'isl-meta'), c1 = el('div'), c2 = el('div'), sub = [k.produk, k.varian].filter(Boolean).join(' \u00b7 ');
-      c1.append(el('small', '', 'Atas nama'), el('b', '', k.nama));
-      c2.append(el('small', '', wallet ? 'Layanan' : 'Bank'), el('b', '', k.bank));
-      if (sub) c2.append(el('em', '', sub));
-      meta.append(c1, c2);
-
-      /* 5. keterangan (kiri) dan QR (pojok kanan bawah) */
-      var bawah = el('div', 'isl-bawah'), teks = el('div', 'isl-teks'), adaTeks = false, fig = null;
-      if (k.pesan) { teks.append(el('p', 'utama', k.pesan)); adaTeks = true; }
-      String(k.keterangan || '').split(/\n+/).forEach(function (t) { t = t.trim(); if (t) { teks.append(el('p', '', t)); adaTeks = true; } });
-      if (adaTeks) bawah.append(teks);
-      if (cfg.popup.qr !== false) {
-        fig = el('figure', 'isl-qr');
-        var kotak = el('div', 'qr-kotak'); kotak.title = 'Ketuk untuk menyalin ' + jenis;
-        fig.append(kotak, el('figcaption', '', 'Scan untuk salin'));
-        bawah.append(fig);
-        kotak.onclick = salinNomor;
-        /* QR berisi nomor polos: aplikasi pemindai menampilkannya sebagai teks yang bisa disalin */
-        skripQR().then(function () {
-          var q = window.KartuQR(mentah); if (!q) return fig.remove();
-          var m = 3, tot = q.ukuran + m * 2;
-          kotak.innerHTML = '<svg viewBox="0 0 ' + tot + ' ' + tot + '" shape-rendering="crispEdges" role="img" aria-label="QR code ' + jenis + '"><rect width="' + tot + '" height="' + tot + '" fill="#fff"/><path transform="translate(' + m + ' ' + m + ')" d="' + q.path() + '" fill="#000"/></svg>';
-          kotak.classList.add('siap');
-        }, function () { fig.remove(); });
+      /* 4. atas nama, bank (kiri) dan sub judul (kanan atas). Sub judul = Catatan singkat berformat "Label : isi" */
+      var sub = null;
+      if (subOn && k.pesan) { var mm = /^([^:]{1,24}):\s*(.+)$/.exec(String(k.pesan)); sub = mm ? [mm[1].trim(), mm[2].trim()] : ['', String(k.pesan).trim()]; }
+      if (infoOn || sub) {
+        var meta = el('div', 'isl-meta' + (infoOn ? '' : ' tanpa-info'));
+        if (infoOn) {
+          var kiri = el('div', 'kiri');
+          [['Atas Nama', k.nama], [wallet ? 'Layanan' : 'Bank', k.bank]].forEach(function (f) { var d = el('div'); d.append(el('small', '', f[0]), el('b', '', f[1])); kiri.append(d); });
+          meta.append(kiri);
+        }
+        if (sub) { var sd = el('div', 'sub'); if (sub[0]) sd.append(el('small', '', sub[0])); sd.append(el('span', '', sub[1])); meta.append(sd); }
+        blok.push(meta);
       }
 
-      /* 6. bagikan + unduh, ikon terpisah */
-      var aksi = el('div', 'isl-aksi'), pesan = k.bank + ' - ' + k.nama + '\n' + (wallet ? 'No.Telp : ' : 'No.Rekening : ') + mentah, berkas = null, gagal = false;
+      /* 5. catatan (kiri) dan QR (kanan bawah). "Scan untuk salin" ada di kiri bawah, sejajar dasar QR */
+      var parag = catOn ? String(k.keterangan || '').split(/\n+/).map(function (t) { return t.trim(); }).filter(Boolean) : [];
+      if (parag.length || qrOn) {
+        var bawah = el('div', 'isl-bawah'), teks = el('div', 'isl-teks');
+        if (parag.length) { teks.append(el('small', '', 'Catatan')); parag.forEach(function (t) { teks.append(el('p', '', t)); }); }
+        if (qrOn) teks.append(el('span', 'isl-hint', 'Scan untuk salin'));
+        bawah.append(teks);
+        if (qrOn) {
+          var kotak = el('div', 'qr-kotak'); kotak.tabIndex = 0; kotak.setAttribute('role', 'button'); kotak.setAttribute('aria-label', 'Salin ' + jenis); kotak.title = 'Ketuk untuk menyalin ' + jenis;
+          kotak.onclick = salinNomor; kotak.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); salinNomor(); } };
+          bawah.append(kotak);
+          /* QR berisi nomor polos: aplikasi pemindai menampilkannya sebagai teks yang bisa disalin */
+          skripQR().then(function () {
+            var q = window.KartuQR(mentah); if (!q) return kotak.remove();
+            var m = 3, tot = q.ukuran + m * 2;
+            kotak.innerHTML = '<svg viewBox="0 0 ' + tot + ' ' + tot + '" shape-rendering="crispEdges" role="img" aria-label="QR code ' + jenis + '"><rect width="' + tot + '" height="' + tot + '" fill="#fff"/><path transform="translate(' + m + ' ' + m + ')" d="' + q.path() + '" fill="#000"/></svg>';
+            kotak.classList.add('siap');
+          }, function () { kotak.remove(); });
+        }
+        blok.push(bawah);
+      }
+
+      /* 6. bagikan + unduh. Gambar PNG baru dibuat setelah animasi selesai (canvas berat), atau saat tombol ditekan lebih awal */
+      var aksi = null, ub = null, pesan = k.bank + ' - ' + k.nama + '\n' + (wallet ? 'No.Telp : ' : 'No.Rekening : ') + mentah, berkas = null, gagal = false, siap = null;
+      function siapkanBerkas() {
+        return siap || (siap = skripBagikan().then(function () {
+          return window.KartuBagikan({ k: k, cfg: cfg, src: src, warnaLogo: warnaLogo(k, cfg), font: FONT, chip: CHIP, nir: NIR, gelap: dlg.dataset.tema === 'gelap',
+            gaya: k.gaya === 'kustom' ? [k.c1, k.c2, 'silver'] : GAYA[k.gaya] || GAYA.biru });
+        }).then(function (bl) { berkas = new File([bl], (k.bank + ' - ' + k.nama).replace(/[^\w -]/g, '') + '.png', { type: 'image/png' }); }, function () { gagal = true; }));
+      }
       function tombolAksi(ikon, label, fn) {
         var w = el('div', 'aksi-item'), b = el('button'); b.type = 'button'; b.innerHTML = ikon; b.setAttribute('aria-label', label); b.onclick = fn;
         w.append(b, el('span', '', label)); aksi.append(w); return b;
       }
-      /* gambar disiapkan sejak pop-up dibuka agar menu bagikan dan unduh langsung bisa dipakai */
-      skripBagikan().then(function () {
-        return window.KartuBagikan({ k: k, cfg: cfg, src: src, warnaLogo: warnaLogo(k, cfg), font: FONT, chip: CHIP, nir: NIR, gelap: dlg.dataset.tema === 'gelap',
-          gaya: k.gaya === 'kustom' ? [k.c1, k.c2, 'silver'] : GAYA[k.gaya] || GAYA.biru });
-      }).then(function (bl) { berkas = new File([bl], (k.bank + ' - ' + k.nama).replace(/[^\w -]/g, '') + '.png', { type: 'image/png' }); },
-        function () { gagal = true; });
-      tombolAksi(IKON.bagi, 'Bagikan', function () {
-        var data = berkas && { files: [berkas], text: pesan };
-        if (data && navigator.canShare && navigator.canShare(data)) { salin(pesan).catch(noop); return navigator.share(data).catch(noop); }
-        if (!berkas && !gagal) return info('Menyiapkan gambar, ketuk lagi');
-        if (gagal && navigator.share) return navigator.share({ text: pesan }).catch(noop);
-        salin(pesan).then(function () { info('Teks disalin. Pakai Unduh untuk gambarnya.', true); }, function () { info('Browser ini belum mendukung menu bagikan.'); });
-      });
-      var ub = tombolAksi(IKON.unduh, 'Unduh', function () {
-        if (gagal) return info('Gambar gagal dibuat. Coba dari web yang sudah online.');
-        if (!berkas) return info('Menyiapkan gambar, ketuk lagi');
-        var a = el('a'); a.href = URL.createObjectURL(berkas); a.download = berkas.name; a.click();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        sukses(ub, IKON.unduh); info('Gambar kartu diunduh', true);
-      });
+      function bagikan() {
+        var jalan = function () {
+          var data = berkas && { files: [berkas], text: pesan };
+          if (data && navigator.canShare && navigator.canShare(data)) {
+            salin(pesan).catch(noop);
+            return navigator.share(data).catch(function (e) { if (e && e.name === 'NotAllowedError') info('Ketuk Bagikan sekali lagi'); });
+          }
+          if (gagal && navigator.share) return navigator.share({ text: pesan }).catch(noop);
+          salin(pesan).then(function () { info('Teks disalin. Pakai Unduh untuk gambarnya.', true); }, function () { info('Browser ini belum mendukung menu bagikan.'); });
+        };
+        if (berkas || gagal) return jalan();
+        info('Menyiapkan gambar...'); siapkanBerkas().then(jalan);
+      }
+      function unduh() {
+        var jalan = function () {
+          if (gagal) return info('Gambar gagal dibuat. Coba dari web yang sudah online.');
+          var a = el('a'); a.href = URL.createObjectURL(berkas); a.download = berkas.name; a.click();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+          sukses(ub, IKON.unduh); info('Gambar kartu diunduh', true);
+        };
+        if (berkas || gagal) return jalan();
+        info('Menyiapkan gambar...'); siapkanBerkas().then(jalan);
+      }
+      if (bagiOn || unduhOn) {
+        aksi = el('div', 'isl-aksi');
+        if (bagiOn) tombolAksi(IKON.bagi, 'Bagikan', bagikan);
+        if (unduhOn) ub = tombolAksi(IKON.unduh, 'Unduh', unduh);
+        blok.push(aksi);
+        setTimeout(function () { if (tutupAktif === tutup) idle(siapkanBerkas); }, mode === 'island' ? 1100 : 450);
+      }
 
-      var blok = [bar, kw, nb, meta].concat(adaTeks || fig ? [bawah] : [], [aksi]);
-      panel.append.apply(panel, [pil].concat(blok));
+      isi.append.apply(isi, blok); panel.append(bg, isi);
+      if (sombra) dlg.append(sombra);
       dlg.append(panel, toast);
 
-      /* bentuk pil di tengah atas layar (atau atas bingkai preview) dan panel akhir */
+      /* geometri: pil di atas layar (atau atas bingkai preview) dan panel akhir */
       function bentuk() {
         var f = opt.bingkai ? wrap.getBoundingClientRect() : { top: 0 }, r = panel.getBoundingClientRect(), w = r.width, h = r.height, pw = Math.min(128, w * 0.4), ph = 36;
         return { ty: f.top + 14 - r.top, pil: 'inset(0px ' + (w - pw) / 2 + 'px ' + Math.max(0, h - ph) + 'px ' + (w - pw) / 2 + 'px round ' + ph / 2 + 'px)', penuh: 'inset(0px 0px 0px 0px round 30px)' };
@@ -536,27 +577,44 @@
       }
       function tutup() {
         if (menutup || !dlg.open) return; menutup = true;
-        if (kurang) return selesai();
+        if (mode === 'mati') return selesai();
         dlg.classList.add('menutup');
         aktif.forEach(function (a) { a.cancel(); }); aktif = [];
-        var g = bentuk();
-        blok.forEach(function (e) { aktif.push(e.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.97)', filter: 'blur(6px)' }], { duration: 150, easing: 'ease-in', fill: 'forwards' })); });
-        aktif.push(pil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: 110, easing: 'ease-in', fill: 'forwards' }));
-        var a = panel.animate([{ transform: 'translateY(0)', clipPath: g.penuh }, { transform: 'translateY(' + g.ty + 'px)', clipPath: g.pil }], { duration: 420, delay: 80, easing: 'cubic-bezier(.55,0,.25,1)', fill: 'forwards' });
+        var a;
+        if (mode === 'halus') {
+          a = panel.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px) scale(.97)' }], { duration: 180, easing: 'ease-in', fill: 'forwards' });
+          if (sombra) aktif.push(sombra.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' }));
+        } else {
+          var g = bentuk();
+          blok.forEach(function (e) { aktif.push(e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, easing: 'ease-in', fill: 'forwards' })); });
+          aktif.push(pil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 100, easing: 'ease-in', fill: 'forwards' }));
+          aktif.push(bg.animate([{ clipPath: g.penuh }, { clipPath: g.pil }], { duration: 380, delay: 70, easing: 'cubic-bezier(.55,0,.25,1)', fill: 'forwards' }));
+          if (sombra) aktif.push(sombra.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }));
+          a = panel.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + g.ty + 'px)' }], { duration: 380, delay: 70, easing: 'cubic-bezier(.55,0,.25,1)', fill: 'forwards' });
+        }
         aktif.push(a); a.onfinish = selesai;
       }
       x.onclick = tutup; tutupAktif = tutup;
 
       if (opt.bingkai) dlg.show(); else dlg.showModal();
-      if (kurang) { pil.remove(); gulir(true); return; }
-      var g = bentuk();
-      aktif.push(panel.animate([{ transform: 'translateY(' + g.ty + 'px)', clipPath: g.pil }, { transform: 'translateY(0)', clipPath: g.penuh }], { duration: 640, easing: 'cubic-bezier(.2,1.15,.3,1)' }));
-      aktif.push(pil.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: 640, easing: 'ease-out', fill: 'forwards' }));
+      if (mode === 'mati') { pil.remove(); if (gulirOn) setTimeout(gulir, 150); else gulir(true); return; }
+      if (mode === 'halus') {
+        pil.remove();
+        aktif.push(panel.animate([{ opacity: 0, transform: 'translateY(14px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }));
+        if (sombra) aktif.push(sombra.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 }));
+        if (gulirOn) setTimeout(gulir, 220); else gulir(true);
+        return;
+      }
+      var g0 = bentuk(), EASE = 'cubic-bezier(.2,1.1,.3,1)';
+      aktif.push(panel.animate([{ transform: 'translateY(' + g0.ty + 'px)' }, { transform: 'translateY(0)' }], { duration: 560, easing: EASE }));
+      aktif.push(bg.animate([{ clipPath: g0.pil }, { clipPath: g0.penuh }], { duration: 560, easing: EASE }));
+      aktif.push(pil.animate([{ opacity: 1 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], { duration: 560, easing: 'ease-out', fill: 'forwards' }));
+      if (sombra) aktif.push(sombra.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: 200, easing: 'ease-out', fill: 'backwards' }));
       blok.forEach(function (e, i) {
-        aktif.push(e.animate([{ opacity: 0, transform: 'translateY(16px) scale(.96)', filter: 'blur(8px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }],
-          { duration: 500, delay: 200 + i * 90, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+        aktif.push(e.animate([{ opacity: 0, transform: 'translateY(14px) scale(.97)' }, { opacity: 1, transform: 'none' }],
+          { duration: 420, delay: 150 + i * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
       });
-      setTimeout(gulir, 200 + 2 * 90 + 120);                        /* angka mulai berputar setelah blok nomor muncul */
+      if (gulirOn) setTimeout(gulir, 150 + 2 * 70 + 100); else gulir(true);   /* angka berputar setelah blok nomor muncul */
     }
     dlg.oncancel = function (e) { e.preventDefault(); if (tutupAktif) tutupAktif(); else dlg.close(); };
     dlg.onclick = function (e) {

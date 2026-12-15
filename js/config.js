@@ -30,7 +30,14 @@ window.KartuRekeningConfig = {
       "redup": 25,
       "logo": "assets/images/1797305479990-mtix.png",
       "tanpaHiasan": false,
-      "chip": ""
+      "chip": "",
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true
     },
     {
       "nama": "Fikri Saputra",
@@ -55,7 +62,14 @@ window.KartuRekeningConfig = {
       "redup": 25,
       "logo": "assets/images/1797305691681-TIXID__White_.png",
       "tanpaHiasan": false,
-      "chip": ""
+      "chip": "",
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true
     },
     {
       "nama": "Fikri Saputra",
@@ -78,7 +92,14 @@ window.KartuRekeningConfig = {
       "logo": "assets/images/1797074062205-SeaBank__White_.png",
       "logoMode": "ikut",
       "logoWarna": "#ffffff",
-      "sembunyi": false
+      "sembunyi": false,
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true
     },
     {
       "nama": "Fikri Saputra",
@@ -101,7 +122,14 @@ window.KartuRekeningConfig = {
       "logo": "assets/images/1797074046034-BRI_Landscape__White_.png",
       "logoMode": "ikut",
       "logoWarna": "#ffffff",
-      "sembunyi": false
+      "sembunyi": false,
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true
     },
     {
       "nama": "Fikri Saputra",
@@ -124,7 +152,14 @@ window.KartuRekeningConfig = {
       "logo": "assets/images/1797073272173-MyBCA_2.png",
       "logoMode": "ikut",
       "logoWarna": "#ffffff",
-      "sembunyi": false
+      "sembunyi": false,
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true
     },
     {
       "nama": "Fikri Saputra",
@@ -147,7 +182,14 @@ window.KartuRekeningConfig = {
       "logo": "assets/images/1797073264846-Blu_BCA.png",
       "logoMode": "ikut",
       "logoWarna": "#ffffff",
-      "sembunyi": false
+      "sembunyi": false,
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true
     },
     {
       "nama": "Fikri Saputra",
@@ -170,7 +212,14 @@ window.KartuRekeningConfig = {
       "logo": "assets/images/1797074553568-Bale_Syariah__White_.png",
       "logoMode": "ikut",
       "logoWarna": "#ffffff",
-      "sembunyi": false
+      "sembunyi": false,
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true
     },
     {
       "nama": "Fikri Saputra",
@@ -194,7 +243,14 @@ window.KartuRekeningConfig = {
       "logo": "assets/images/1797074086431-Shopee_Pay__White_.png",
       "logoMode": "ikut",
       "logoWarna": "#ffffff",
-      "sembunyi": false
+      "sembunyi": false,
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true
     },
     {
       "nama": "Fikri Saputra",
@@ -218,7 +274,14 @@ window.KartuRekeningConfig = {
       "logo": "assets/images/1797074075315-Dana__White_.png",
       "logoMode": "ikut",
       "logoWarna": "#ffffff",
-      "sembunyi": false
+      "sembunyi": false,
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true
     },
     {
       "nama": "Fikri Saputra",
@@ -244,7 +307,14 @@ window.KartuRekeningConfig = {
       "logoWarna": "#ffffff",
       "sembunyi": false,
       "warnaTeks": "#ffffff",
-      "chip": "silver"
+      "chip": "silver",
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true
     },
     {
       "nama": "Fikri Saputra",
@@ -271,7 +341,48 @@ window.KartuRekeningConfig = {
       "sembunyi": false,
       "warnaTeks": "#ffffff",
       "chip": "gold",
-      "latarGambar": "assets/images/1797311150823-bgtmz.png"
+      "latarGambar": "assets/images/1797311150823-bgtmz.png",
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true
+    },
+    {
+      "nama": "Fikri Saputra",
+      "bank": "Timezone",
+      "rekening": "08980332737",
+      "pesan": "Code : 9999990088265342",
+      "kategori": "Member",
+      "gaya": "kustom",
+      "produk": "VIP",
+      "varian": "+",
+      "tanpaHiasan": false,
+      "tampilBank": "logo",
+      "logoUkuran": 85,
+      "watermark": false,
+      "samar": true,
+      "awal": 0,
+      "akhir": 4,
+      "c1": "#d10a17",
+      "c2": "#fa0011",
+      "redup": 0,
+      "logo": "assets/images/1797316891433-Lotte_Mart__2023_.webp",
+      "logoMode": "solid",
+      "logoWarna": "#ffffff",
+      "sembunyi": false,
+      "warnaTeks": "#ffffff",
+      "chip": "gold",
+      "latarGambar": "assets/images/1797311150823-bgtmz.png",
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true
     },
     {
       "nama": "Fikri Saputra",
@@ -297,7 +408,14 @@ window.KartuRekeningConfig = {
       "logoWarna": "#ffffff",
       "sembunyi": false,
       "warnaTeks": "#011123",
-      "chip": "silver"
+      "chip": "silver",
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true
     },
     {
       "nama": "Fikri Saputra",
@@ -321,7 +439,14 @@ window.KartuRekeningConfig = {
       "logo": "assets/images/1797074315039-Gopay__Color___White_.png",
       "logoMode": "ikut",
       "logoWarna": "#ffffff",
-      "sembunyi": false
+      "sembunyi": false,
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true
     },
     {
       "nama": "Fikri Saputra",
@@ -345,7 +470,14 @@ window.KartuRekeningConfig = {
       "logo": "assets/images/1797074446994-Pospay__Color___White_.png",
       "logoMode": "ikut",
       "logoWarna": "#ffffff",
-      "sembunyi": false
+      "sembunyi": false,
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true
     },
     {
       "nama": "Fikri Saputra",
@@ -369,7 +501,14 @@ window.KartuRekeningConfig = {
       "c2": "#666666",
       "redup": 25,
       "logo": "assets/images/1797232679324-Jago.png",
-      "tanpaHiasan": false
+      "tanpaHiasan": false,
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true
     },
     {
       "nama": "Fikri Saputra",
@@ -394,7 +533,15 @@ window.KartuRekeningConfig = {
       "redup": 25,
       "logo": "assets/images/1797232966766-Superbank.webp",
       "tanpaHiasan": false,
-      "chip": ""
+      "chip": "",
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true,
+      "keterangan": "test"
     }
   ],
   "tema": "auto",
@@ -636,7 +783,18 @@ window.KartuRekeningConfig = {
   },
   "popup": {
     "tema": "auto",
-    "qr": true
+    "animasi": "island",
+    "bayanganKartu": true,
+    "bayanganPanel": true,
+    "blur": true,
+    "angkaGulir": true,
+    "chip": true,
+    "info": true,
+    "sub": true,
+    "catatan": true,
+    "qr": true,
+    "bagikan": true,
+    "unduh": true
   },
   "warnaLogo": {
     "mode": "asli",

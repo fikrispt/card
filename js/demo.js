@@ -184,10 +184,10 @@
     el('small', 'Efek terlihat di komputer saat Edit lewat klik dimatikan.', tp);
 
     var a = grup('Data rekening');
-    [['Nama pemilik', 'nama'], ['Bank', 'bank'], ['No. rekening', 'rekening'], ['Catatan', 'pesan'], ['Produk', 'produk'], ['Varian', 'varian']]
+    [['Nama pemilik', 'nama'], ['Bank', 'bank'], ['No. rekening', 'rekening'], ['Sub judul pop-up', 'pesan'], ['Produk', 'produk'], ['Varian', 'varian']]
       .forEach(function (f) { isian(a, f[0], akun, f[1], 'text'); });
-    isian(a, 'Keterangan di pop-up', akun, 'keterangan', 'textarea', 'Satu baris = satu paragraf');
-    el('small', 'Tampil di bawah nomor pada pop-up, setelah Catatan. Tekan Enter untuk paragraf baru.', a);
+    isian(a, 'Catatan di pop-up', akun, 'keterangan', 'textarea', 'Satu baris = satu paragraf');
+    el('small', 'Sub judul tampil di kanan atas pop-up. Tulis "Label : isi", contoh: No.Telp : 0812xxxx. Catatan tampil di bawahnya; tekan Enter untuk paragraf baru.', a);
     isian(a, 'Kategori', akun, 'kategori', 'select', cfg.kategori.map(function (x) { return [x, x]; }), true);
 
     var kg = grup('Kategori');
@@ -245,6 +245,14 @@
     tombol(t, [['Duplikat', function () { cfg.kartu.splice(pilih + 1, 0, JSON.parse(JSON.stringify(akun()))); pilih++; ulang(); }],
       ['Hapus kartu', function () { if (cfg.kartu.length > 1) { cfg.kartu.splice(pilih, 1); pilih = 0; ulang(); } }]]);
 
+    var pk = grup('Pop-up kartu ini');
+    [['Barcode (QR)', 'popupQR'], ['Atas nama & bank', 'popupInfo'], ['Sub judul', 'popupSub'], ['Catatan', 'popupCatatan'], ['Tombol Bagikan', 'popupBagikan'], ['Tombol Unduh', 'popupUnduh'], ['Bayangan kartu', 'popupBayangan']]
+      .forEach(function (f) { isian(pk, f[0], akun, f[1], 'checkbox'); });
+    tombol(pk, [['Terapkan ke semua kartu', function () {
+      var x = akun(); cfg.kartu.forEach(function (k) { ['popupQR', 'popupInfo', 'popupSub', 'popupCatatan', 'popupBagikan', 'popupUnduh', 'popupBayangan'].forEach(function (n) { k[n] = x[n]; }); }); ulang();
+    }]]);
+    el('small', 'Berlaku bila pengaturan yang sama di "Pop-up semua kartu" juga menyala.', pk);
+
     var wg = grup('Warna logo semua kartu'), WG = function () { return cfg.warnaLogo; };
     isian(wg, 'Warna logo', WG, 'mode', 'select', [['asli', 'Warna asli'], ['solid', 'Solid (kode hex)']]);
     if (cfg.warnaLogo.mode === 'solid') isian(wg, 'Kode warna logo', WG, 'warna', 'color');
@@ -289,8 +297,12 @@
     var C = function () { return cfg; }, D = function () { return cfg.desain; }, S = function () { return cfg.section; };
     isian(u, 'Sudut kartu', D, 'radius', 'range', [0, 48]);
     isian(u, 'Scroll berputar', C, 'loop', 'checkbox', null, true);
-    isian(u, 'Tema pop-up', function () { return cfg.popup; }, 'tema', 'select', [['auto', 'ikut website'], ['terang', 'putih'], ['gelap', 'hitam']], true);
-    isian(u, 'QR salin nomor di pop-up', function () { return cfg.popup; }, 'qr', 'checkbox', null, true);
+    var pg = grup('Pop-up semua kartu'), PG = function () { return cfg.popup; };
+    isian(pg, 'Tema pop-up', PG, 'tema', 'select', [['auto', 'ikut website'], ['terang', 'putih'], ['gelap', 'hitam']], true);
+    isian(pg, 'Gaya animasi', PG, 'animasi', 'select', [['island', 'Dynamic Island'], ['halus', 'Halus (fade)'], ['mati', 'Tanpa animasi']], true);
+    [['Bayangan kartu', 'bayanganKartu'], ['Bayangan panel', 'bayanganPanel'], ['Blur latar belakang', 'blur'], ['Angka nomor berputar', 'angkaGulir'], ['Label kategori', 'chip'], ['Atas nama & bank', 'info'], ['Sub judul', 'sub'], ['Catatan', 'catatan'], ['Barcode (QR) salin nomor', 'qr'], ['Tombol Bagikan', 'bagikan'], ['Tombol Unduh', 'unduh']]
+      .forEach(function (f) { isian(pg, f[0], PG, f[1], 'checkbox', null, true); });
+    el('small', 'Mematikan di sini berlaku untuk semua kartu. Kartu tertentu bisa dimatikan sendiri di "Pop-up kartu ini". Kalau pop-up terasa berat di HP lama: matikan Blur latar belakang, atau pilih gaya Halus / Tanpa animasi.', pg);
     isian(u, 'Latar section', S, 'tipe', 'select', [['transparan', 'transparan'], ['solid', 'warna'], ['gradasi', 'gradasi'], ['gambar', 'gambar'], ['pola', 'pola']], true);
     if (cfg.section.tipe !== 'transparan') { isian(u, 'Warna latar', S, 'warna', 'color', null, true); isian(u, 'Warna kedua', S, 'warna2', 'color', null, true); }
     if (cfg.section.tipe === 'gambar') isian(u, 'Gambar latar', S, 'gambar', 'file', null, true);
