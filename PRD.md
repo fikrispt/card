@@ -8,7 +8,8 @@ Section "metode pembayaran" untuk web pribadi atau web orang lain, dipasang lewa
 - Desain kartu mengikuti referensi pemilik: produk kiri atas, logo/teks bank kanan atas, chip, nirkontak, nomor, nama, lingkaran jaringan kanan bawah.
 - Kategori (Bank, E-Wallet, bisa ditambah) dengan tab minimalis beranimasi.
 - Pop-up modern minimalis, hanya putih/hitam mengikuti tema, **selalu di tengah** (juga di HP).
-- Pop-up: muncul dan menutup dengan gerak ala Dynamic Island. Urutan isi: kartu, nomor lengkap dengan angka berputar + ikon salin (status + toast), atas nama dan bank, keterangan (catatan + paragraf tambahan), QR nomor di pojok kanan bawah, lalu tombol Bagikan dan Unduh sebagai ikon terpisah. Hirarki harus rapi dan teratur.
+- Pop-up: muncul dan menutup dengan gerak ala Dynamic Island, harus lancar tanpa patah-patah. Urutan isi: label kategori + X, kartu (dengan jarak lega ke teks di bawahnya), nomor lengkap dengan angka berputar + ikon salin, Atas Nama dan Bank di kiri dengan sub judul (mis. No.Telp) di kanan atas, Catatan (boleh beberapa paragraf) di kiri dengan QR di kanan bawah dan tulisan "Scan untuk salin", lalu tombol Bagikan dan Unduh sebagai ikon terpisah. Garis pemisah antar blok.
+- Pengaturan pop-up: global (semua kartu) dan per kartu, semuanya on/off: bayangan kartu, bayangan panel, blur latar, angka berputar, label kategori, atas nama & bank, sub judul, catatan, QR, tombol Bagikan, tombol Unduh; plus gaya animasi (Dynamic Island / Halus / Tanpa animasi).
 - Bagikan: PNG sesuai desain kartu + teks `Bank - Nama` / `No.Rekening : …` (e-wallet: `No.Telp : …`).
 - Nomor bisa disamarkan per kartu (atur angka awal/akhir terlihat).
 - Kartu: warna preset, kustom, atau gambar unggahan; logo bisa diatur ukurannya; watermark logo on/off.
@@ -25,6 +26,8 @@ Daftar kartu terkelompok per kategori (Bank, E-Wallet, dst.); kartu bisa diseret
 ## Keputusan dan alasan
 | Keputusan | Alasan |
 |---|---|
+| Pop-up hanya menganimasikan transform/opacity (clip-path hanya di latar polos) | Pop-up sebelumnya berat: drop-shadow, blur, mask, 300 elemen angka, dan PNG dibuat saat animasi |
+| Fitur pop-up aktif bila global dan per kartu sama-sama menyala | Satu tempat mematikan semua, tetap bisa dikecualikan per kartu |
 | QR berisi nomor polos, dibuat `js/qr.js` sendiri | Tanpa dependensi; QR tidak bisa menyalin otomatis, pemindai yang menawarkan Salin |
 | Buka dari pil di atas layar, tutup terbalik | Meniru Dynamic Island; tidak bergantung posisi kartu yang diklik |
 | Pop-up di tengah, bukan bottom sheet | Jari lebih mudah menjangkau area kartu yang baru diketuk |

@@ -55,28 +55,33 @@
 .card.sembunyi::before{content:"Disembunyikan";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;padding:6px 14px;border-radius:99px;background:#000a;color:#fff;font:600 13px Urbanist,system-ui,sans-serif;white-space:nowrap;pointer-events:none}
 
 /* ===== Pop-up detail (gaya Dynamic Island) ===== */
-dialog{--t:#111113;--s:#fff;--g:#1111131a;--m:#6b6f7a;width:min(92vw,392px);max-width:none;max-height:none;padding:0;border:0;background:none;color:var(--t);font:500 14px/1.5 Urbanist,system-ui,sans-serif;overflow:visible;filter:drop-shadow(0 26px 34px #0006)}
+dialog{--t:#111113;--s:#fff;--g:#1111131a;--m:#6b6f7a;width:min(92vw,392px);max-width:none;max-height:none;padding:0;border:0;background:none;color:var(--t);font:500 14px/1.5 Urbanist,system-ui,sans-serif;overflow:visible}
 dialog[data-tema=gelap]{--t:#f5f5f6;--s:#121214;--g:#ffffff1f;--m:#9da0aa}
 dialog.bingkai{position:absolute;inset:0;margin:auto;height:fit-content;width:min(92%,360px);z-index:200}
-dialog::backdrop{background:#0007;backdrop-filter:blur(10px);animation:isl-bd .4s ease both}
-dialog.menutup::backdrop{animation:isl-bd .38s ease reverse both}
-@keyframes isl-bd{from{opacity:0}to{opacity:1}}
-.isl{position:relative;display:flex;flex-direction:column;gap:18px;max-height:calc(100dvh - 32px);padding:16px 18px 20px;border:1px solid var(--g);border-radius:30px;background:var(--s);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;container-type:inline-size}
-.isl::-webkit-scrollbar{display:none}
-.isl-pil{position:absolute;inset:0;z-index:50;border-radius:inherit;background:#000;opacity:0;pointer-events:none}
-.isl-bar{display:flex;align-items:center;justify-content:space-between}
+dialog::backdrop{background:#0006;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:isl-bd .3s ease both}
+dialog[data-blur=off]::backdrop{background:#000a;-webkit-backdrop-filter:none;backdrop-filter:none}
+dialog.menutup::backdrop{animation:isl-bd .3s ease reverse both}
+@keyframes isl-bd{from{background-color:transparent}}
+.isl-sombra{position:absolute;inset:0;border-radius:30px;box-shadow:0 28px 56px -14px #0000007a;pointer-events:none}
+.isl{position:relative;border-radius:30px;container-type:inline-size}
+.isl-bg{position:absolute;inset:0;border:1px solid var(--g);border-radius:30px;background:var(--s);pointer-events:none}
+.isl-pil{position:absolute;inset:-1px;border-radius:inherit;background:#000;opacity:0}
+.isl-isi{position:relative;display:flex;flex-direction:column;max-height:calc(100dvh - 32px);padding:16px 18px 20px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.isl-isi::-webkit-scrollbar{display:none}
+.isl-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .isl-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;background:var(--g);color:var(--m);font:700 11px/1 Urbanist,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
 .isl-chip::before{content:"";width:6px;height:6px;border-radius:50%;background:#22c55e}
-.tutup{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:var(--g);color:inherit;cursor:pointer;transition:transform .25s,background .2s}
+.tutup{display:grid;place-items:center;width:34px;height:34px;margin-left:auto;border:0;border-radius:50%;background:var(--g);color:inherit;cursor:pointer;transition:transform .25s}
 .tutup:hover{transform:rotate(90deg)}
 .tutup svg{width:16px;height:16px}
-.isl-kartu .card{position:relative;left:auto;top:auto;width:100%;cursor:default;touch-action:auto;transform:none;will-change:auto}
+.isl-kartu{margin-bottom:30px}
+.isl-kartu .card{position:relative;left:auto;top:auto;width:100%;cursor:default;touch-action:auto;transform:none;will-change:auto;-webkit-backdrop-filter:none;backdrop-filter:none}
+.isl-nb{padding-bottom:18px}
 .isl-label{margin:0 0 8px;color:var(--m);font:700 11px/1 Urbanist,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
 .isl-nomor{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.roll{display:flex;align-items:center;min-width:0;font:700 clamp(17px,calc((100cqw - 56px) / (var(--n) * .62)),30px)/1.1 Urbanist,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.dg{display:inline-block;flex:none;width:.62em;height:1.1em;overflow:hidden;text-align:center;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
-.st{display:block;transition:transform 1.1s cubic-bezier(.16,1,.3,1)}
-.st i{display:block;height:1.1em;font-style:normal;line-height:1.1em}
+.roll{display:flex;align-items:center;min-width:0;font:700 clamp(17px,calc((100cqw - 92px) / (var(--n) * .62)),34px)/1.1 Urbanist,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.dg{display:inline-block;flex:none;width:.62em;height:1.1em;overflow:hidden;text-align:center}
+.st{display:block;white-space:pre;line-height:1.1;will-change:transform;transition:transform 1.1s cubic-bezier(.16,1,.3,1)}
 .sp{display:inline-block;flex:none;width:.34em}
 .kar{display:inline-block}
 .isl-salin{display:grid;flex:none;place-items:center;width:44px;height:44px;border:1px solid var(--g);border-radius:14px;background:none;color:inherit;cursor:pointer;transition:background .25s,color .25s,border-color .25s,transform .2s}
@@ -84,20 +89,22 @@ dialog.menutup::backdrop{animation:isl-bd .38s ease reverse both}
 .isl-salin:active{transform:scale(.92)}
 .isl-salin svg{width:20px;height:20px;display:block}
 .isl-salin.sukses,.aksi-item button.sukses{border-color:#12854f;background:#12854f;color:#fff}
-.isl-meta{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:16px;border-top:1px solid var(--g)}
-.isl-meta small{display:block;margin-bottom:4px;color:var(--m);font:700 11px/1 Urbanist,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
-.isl-meta b{display:block;font-size:15px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
-.isl-meta em{display:block;margin-top:2px;color:var(--m);font-size:12.5px;font-style:normal}
-.isl-bawah{display:flex;align-items:flex-end;gap:16px}
-.isl-teks{display:flex;flex:1;flex-direction:column;gap:8px;min-width:0}
-.isl-teks p{margin:0;color:var(--m);font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
-.isl-teks p.utama{color:var(--t);font-size:14.5px;font-weight:600}
-.isl-qr{flex:none;width:96px;margin:0 0 0 auto;text-align:center}
-.qr-kotak{width:96px;height:96px;border:1px solid var(--g);border-radius:16px;background:#fff;overflow:hidden;cursor:pointer}
-.qr-kotak svg{display:block;width:100%;height:100%;opacity:0;transition:opacity .35s}
+.isl-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 16px;padding:18px 0;border-top:1px solid var(--g)}
+.isl-meta.tanpa-info{grid-template-columns:minmax(0,1fr)}
+.isl-meta .kiri{display:flex;flex-direction:column;gap:14px;min-width:0}
+.isl-meta small{display:block;margin-bottom:3px;color:var(--m);font:500 12.5px/1.2 Urbanist,system-ui,sans-serif}
+.isl-meta b{display:block;font-size:18px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+.isl-meta .sub{max-width:190px;text-align:left}
+.isl-meta .sub span{display:block;font-size:13.5px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.isl-bawah{display:flex;align-items:stretch;justify-content:space-between;gap:16px;padding:18px 0;border-top:1px solid var(--g)}
+.isl-teks{display:flex;flex:1;flex-direction:column;gap:6px;min-width:0}
+.isl-teks small{color:var(--m);font:500 12.5px/1.2 Urbanist,system-ui,sans-serif}
+.isl-teks p{margin:0;font-size:13.5px;font-weight:500;line-height:1.5;overflow-wrap:anywhere}
+.isl-hint{margin-top:auto;padding-top:10px;color:var(--m);font:700 10.5px/1.2 Urbanist,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.qr-kotak{flex:none;width:96px;height:96px;border:1px solid var(--g);border-radius:16px;background:#fff;overflow:hidden;cursor:pointer}
+.qr-kotak svg{display:block;width:100%;height:100%;opacity:0;transition:opacity .3s}
 .qr-kotak.siap svg{opacity:1}
-.isl-qr figcaption{margin-top:7px;color:var(--m);font:700 10px/1.2 Urbanist,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
-.isl-aksi{display:flex;justify-content:center;gap:36px;padding-top:18px;border-top:1px solid var(--g)}
+.isl-aksi{display:flex;justify-content:center;gap:36px;padding-top:20px;border-top:1px solid var(--g)}
 .aksi-item{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--m);font:700 12px/1 Urbanist,system-ui,sans-serif}
 .aksi-item button{display:grid;place-items:center;width:54px;height:54px;border:0;border-radius:50%;background:var(--g);color:var(--t);cursor:pointer;transition:transform .2s,background .25s,color .25s}
 .aksi-item button:hover{transform:translateY(-2px)}
