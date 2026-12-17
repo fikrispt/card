@@ -1,18 +1,18 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pengaturan Rekening Card</title><link rel="stylesheet" href="css/demo.css"></head>
+<title>Pengaturan Rekening Card</title><link rel="stylesheet" href="css/demo.css?v=19"></head>
 <body>
 <aside>
-  <header><b>Rekening Card</b><button id="undo" title="Urungkan">↶</button><button id="redo" title="Ulangi">↷</button><button id="unduh">Unduh .zip</button></header>
+  <header><b>Rekening Card</b><button id="undo" title="Urungkan">↶</button><button id="redo" title="Ulangi">↷</button><button id="impor" title="Impor config.js (muat lagi hasil edit terakhir)">⭱</button><input type="file" id="berkas" accept=".js,.json,.txt,application/json,text/javascript" hidden><button id="unduh">Unduh .zip</button></header>
   <div class="mode"><button id="desktop" class="aktif">Desktop</button><button id="mobile">Mobile</button><button id="web">Latar gelap</button></div>
   <div id="pilih"></div>
-  <label class="saklar">Edit lewat klik<input type="checkbox" id="editing" checked></label>
-  <p id="pesan" role="status"></p>
   <div id="panel"></div>
 </aside>
-<main><div id="layar"><div id="preview"></div></div></main>
+<main>
+  <div id="melayang"><div class="pil"><label class="saklar">Edit lewat klik<input type="checkbox" id="editing" checked></label><span id="pesan" role="status"></span></div></div>
+  <div id="layar"><div id="preview"></div></div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="js/config.js"></script>
-<script src="js/kartu-rekening.js"></script>
-<script src="js/demo.js"></script>
+<script src="js/kartu-rekening.js?v=19"></script>
+<script src="js/demo.js?v=19"></script>
 </body></html>

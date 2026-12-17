@@ -37,7 +37,10 @@ window.KartuRekeningConfig = {
       "popupCatatan": true,
       "popupBagikan": true,
       "popupUnduh": true,
-      "popupBayangan": true
+      "popupBayangan": true,
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr"
     },
     {
       "nama": "Fikri Saputra",
@@ -69,7 +72,45 @@ window.KartuRekeningConfig = {
       "popupCatatan": true,
       "popupBagikan": true,
       "popupUnduh": true,
-      "popupBayangan": true
+      "popupBayangan": true,
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr"
+    },
+    {
+      "nama": "Fikri Saputra",
+      "bank": "mtix",
+      "rekening": "628980332737",
+      "pesan": "",
+      "gaya": "kustom",
+      "produk": "KCM",
+      "varian": "TIX",
+      "kategori": "Others",
+      "tampilBank": "logo",
+      "logoUkuran": 90,
+      "logoMode": "solid",
+      "logoWarna": "#ffffff",
+      "sembunyi": false,
+      "watermark": false,
+      "samar": true,
+      "awal": 0,
+      "akhir": 4,
+      "c1": "#031434",
+      "c2": "#1f417e",
+      "redup": 25,
+      "logo": "assets/images/1797495658549-KCM__Blue_.png",
+      "tanpaHiasan": false,
+      "chip": "",
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true,
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr"
     },
     {
       "nama": "Fikri Saputra",
@@ -99,7 +140,10 @@ window.KartuRekeningConfig = {
       "popupCatatan": true,
       "popupBagikan": true,
       "popupUnduh": true,
-      "popupBayangan": true
+      "popupBayangan": true,
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr"
     },
     {
       "nama": "Fikri Saputra",
@@ -129,7 +173,10 @@ window.KartuRekeningConfig = {
       "popupCatatan": true,
       "popupBagikan": true,
       "popupUnduh": true,
-      "popupBayangan": true
+      "popupBayangan": true,
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr"
     },
     {
       "nama": "Fikri Saputra",
@@ -159,7 +206,10 @@ window.KartuRekeningConfig = {
       "popupCatatan": true,
       "popupBagikan": true,
       "popupUnduh": true,
-      "popupBayangan": true
+      "popupBayangan": true,
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr"
     },
     {
       "nama": "Fikri Saputra",
@@ -189,7 +239,10 @@ window.KartuRekeningConfig = {
       "popupCatatan": true,
       "popupBagikan": true,
       "popupUnduh": true,
-      "popupBayangan": true
+      "popupBayangan": true,
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr"
     },
     {
       "nama": "Fikri Saputra",
@@ -219,7 +272,10 @@ window.KartuRekeningConfig = {
       "popupCatatan": true,
       "popupBagikan": true,
       "popupUnduh": true,
-      "popupBayangan": true
+      "popupBayangan": true,
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr"
     },
     {
       "nama": "Fikri Saputra",
@@ -250,7 +306,10 @@ window.KartuRekeningConfig = {
       "popupCatatan": true,
       "popupBagikan": true,
       "popupUnduh": true,
-      "popupBayangan": true
+      "popupBayangan": true,
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr"
     },
     {
       "nama": "Fikri Saputra",
@@ -281,7 +340,10 @@ window.KartuRekeningConfig = {
       "popupCatatan": true,
       "popupBagikan": true,
       "popupUnduh": true,
-      "popupBayangan": true
+      "popupBayangan": true,
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr"
     },
     {
       "nama": "Fikri Saputra",
@@ -314,7 +376,10 @@ window.KartuRekeningConfig = {
       "popupCatatan": true,
       "popupBagikan": true,
       "popupUnduh": true,
-      "popupBayangan": true
+      "popupBayangan": true,
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr"
     },
     {
       "nama": "Fikri Saputra",
@@ -348,7 +413,10 @@ window.KartuRekeningConfig = {
       "popupCatatan": true,
       "popupBagikan": true,
       "popupUnduh": true,
-      "popupBayangan": true
+      "popupBayangan": true,
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr"
     },
     {
       "nama": "Fikri Saputra",
@@ -382,7 +450,10 @@ window.KartuRekeningConfig = {
       "popupCatatan": true,
       "popupBagikan": true,
       "popupUnduh": true,
-      "popupBayangan": true
+      "popupBayangan": true,
+      "tukarAtas": true,
+      "tukarBawah": true,
+      "kodeJenis": "qr"
     },
     {
       "nama": "Fikri Saputra",
@@ -415,7 +486,10 @@ window.KartuRekeningConfig = {
       "popupCatatan": true,
       "popupBagikan": true,
       "popupUnduh": true,
-      "popupBayangan": true
+      "popupBayangan": true,
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr"
     },
     {
       "nama": "Fikri Saputra",
@@ -446,7 +520,10 @@ window.KartuRekeningConfig = {
       "popupCatatan": true,
       "popupBagikan": true,
       "popupUnduh": true,
-      "popupBayangan": true
+      "popupBayangan": true,
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr"
     },
     {
       "nama": "Fikri Saputra",
@@ -477,7 +554,10 @@ window.KartuRekeningConfig = {
       "popupCatatan": true,
       "popupBagikan": true,
       "popupUnduh": true,
-      "popupBayangan": true
+      "popupBayangan": true,
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr"
     },
     {
       "nama": "Fikri Saputra",
@@ -508,7 +588,10 @@ window.KartuRekeningConfig = {
       "popupCatatan": true,
       "popupBagikan": true,
       "popupUnduh": true,
-      "popupBayangan": true
+      "popupBayangan": true,
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr"
     },
     {
       "nama": "Fikri Saputra",
@@ -541,7 +624,10 @@ window.KartuRekeningConfig = {
       "popupBagikan": true,
       "popupUnduh": true,
       "popupBayangan": true,
-      "keterangan": "test"
+      "keterangan": "test",
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr"
     }
   ],
   "tema": "auto",
@@ -794,7 +880,10 @@ window.KartuRekeningConfig = {
     "catatan": true,
     "qr": true,
     "bagikan": true,
-    "unduh": true
+    "unduh": true,
+    "mata": true,
+    "angkaInterval": 3,
+    "angkaBlur": true
   },
   "warnaLogo": {
     "mode": "asli",

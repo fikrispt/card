@@ -19,11 +19,13 @@
 - Animasi pop-up (`popup()`) wajib menghormati `prefers-reduced-motion`, dan penutupan selalu lewat `tutup()` (animasi keluar), bukan `dlg.close()` langsung.
 - Performa pop-up: hanya animasikan `transform` dan `opacity`. Jangan menambah `filter` (blur/drop-shadow), `mask-image`, atau `backdrop-filter` yang dianimasikan, dan jangan menjalankan pekerjaan berat (canvas/PNG) saat animasi buka. Daftar lengkap di `ARCHITECTURE.md`.
 - Jangan menggambar ulang logo merek; pemilik mengunggah file logonya.
+- Posisi elemen kartu punya tiga lapis (desain bersama, `k.tata`, tukar posisi) dan HARUS dibaca lewat `elemenKartu(k, cfg)` di mana pun kartu digambar (carousel, pop-up, PNG). Jangan membaca `cfg.desain.elemen` langsung untuk menggambar. Editor menulis posisi lewat `elemenT()` sesuai lingkup (kartu ini / semua).
 - Setiap pengaturan warna di editor memakai kolom kode hex (`#rrggbb`) plus pemilih (`kodeWarna()` di `js/demo.js`). Jangan menambah `<input type=color>` polos (permintaan pemilik).
 - Data identitas (KTP, BPJS, PIN, OTP) tidak boleh dimasukkan ke proyek (situs statis bersifat publik).
 
 ## Aturan pengiriman
-- Kirim **hanya file yang berubah**, dalam `Rekening Card.zip`, dengan struktur folder dipertahankan. Zip penuh hanya bila diminta.
+- Kirim **hanya file yang berubah**, dalam `Card.zip` (isi di dalam folder `Card/`, sesuai nama folder proyek pemilik), dengan struktur folder dipertahankan. Zip penuh hanya bila diminta.
+- Nama file `js/kartu-rekening.js` dan `css/kartu-rekening.css` tetap (keputusan pemilik). Setiap rilis yang menyentuh JS atau CSS widget: naikkan `VERSI` di JS, `--kr-v` di CSS, dan `?v=` di `index.html`/`demo.html` bersamaan. Beri tahu pemilik untuk mengunggah **semua** file widget yang berubah (JS dan CSS) ke hosting.
 - Setiap ada perubahan: perbarui `STATE.md`, `CHANGELOG.md`, dan `PRS.md`, plus dokumen lain yang terdampak; sertakan dalam zip. Lakukan sebelum batas token tercapai.
 - Jujur soal yang belum diuji.
 

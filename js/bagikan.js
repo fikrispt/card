@@ -14,7 +14,7 @@ window.KartuBagikan = function (o) {
   function pas(i, x, y, w, h, penuh, kanan) {
     if (!i) return;
     var s = (penuh ? Math.max : Math.min)(w / i.width, h / i.height), iw = i.width * s, ih = i.height * s;
-    c.drawImage(i, x + (w - iw) * (kanan ? 1 : 0.5), y + (penuh ? (h - ih) / 2 : 0), iw, ih);
+    c.drawImage(i, x + (w - iw) * (kanan === 'kiri' ? 0 : kanan ? 1 : 0.5), y + (penuh ? (h - ih) / 2 : 0), iw, ih);
   }
   var t = d.template, min = t === 'minimal';
   var warna = k.warnaTeks || d.color || (min ? (o.gelap ? '#f4f5f7' : '#17191f') : '#ffffff');
@@ -53,7 +53,7 @@ window.KartuBagikan = function (o) {
       l.addColorStop(0, '#ffffff4d'); l.addColorStop(0.45, '#ffffff0a'); l.addColorStop(1, '#ffffff1f');
       c.fillStyle = l; c.fillRect(0, 0, W, H);
     }
-    d.elemen.forEach(function (e) {
+    (window.KartuRekening && window.KartuRekening.elemenKartu ? window.KartuRekening.elemenKartu(k, o.cfg) : d.elemen).forEach(function (e) {
       if (e.hide || (k.tanpaHiasan && /chip|nirkontak|jaringan|watermark/.test(e.tipe)) || (e.tipe === 'watermark' && k.watermark === false)) return;
       var x = e.x / 100 * W, y = e.y / 100 * H, w = e.w / 100 * W, h = e.h / 100 * W, f = e.size / 100 * W;
       c.save(); c.globalAlpha = e.opacity; c.fillStyle = e.color || warna;
@@ -65,26 +65,32 @@ window.KartuBagikan = function (o) {
       } else if (e.tipe === 'nirkontak') pas(nir, x, y, w, h);
       else if (e.tipe === 'watermark') pas(logo, x, y, w, h);
       else if (e.tipe === 'jaringan') {
-        if (jar) pas(jar, x, y, w, h);
+        if (jar) pas(jar, x, y, w, h, false, e._tukar ? (e.align === 'right' ? true : 'kiri') : false);
         else {
           c.globalAlpha = min ? 0.22 : 0.7; c.fillStyle = min ? warna : '#ffffff';
-          var R = h / 2;
-          [x + w / 2 - R * 0.72, x + w / 2 + R * 0.72].forEach(function (cx) { c.beginPath(); c.arc(cx, y + R, R, 0, 7); c.fill(); });
+          var R = h / 2, c1 = x + w / 2 - R * 0.72;
+          if (e._tukar) c1 = e.align === 'right' ? x + w - R - R * 1.44 : x + R;
+          [c1, c1 + R * 1.44].forEach(function (cx) { c.beginPath(); c.arc(cx, y + R, R, 0, 7); c.fill(); });
         }
       } else if (e.tipe === 'foto') { /* foto tidak dipakai di template ini */ }
       else if (e.tipe === 'logo' && adaLogo) {
         var s = (k.logoUkuran || 100) / 100;
         if (min && !o.gelap && !wl) c.filter = 'brightness(0)';
-        pas(logo, x + w - w * s, y, w * s, h * s, false, true);
+        if (e.align === 'left') pas(logo, x, y, w * s, h * s, false, 'kiri'); else pas(logo, x + w - w * s, y, w * s, h * s, false, true);
       } else {
         var teks = e.tipe === 'logo' ? k.bank : e.tipe === 'teks' || e.tipe === 'ikon' ? e.isi : k[e.tipe] || '';
-        if (e.tipe === 'logo') { f *= (k.logoUkuran || 100) / 100; c.textAlign = 'right'; x += w; }
+        if (e.tipe === 'logo') { f *= (k.logoUkuran || 100) / 100; if (e.align !== 'left') { c.textAlign = 'right'; x += w; } }
+        else if (e.align === 'right' && /nama|teks|ikon/.test(e.tipe)) { c.textAlign = 'right'; x += w; }
         var huruf = o.font[e.font], tulis = function (s, px, tebal, miring) {
           c.font = (miring ? 'italic ' : '') + tebal + ' ' + px + 'px ' + huruf;
           c.fillText(s, x, y + f * 0.64); return c.measureText(s).width;
         };
         c.textBaseline = 'middle';
         if (e.tipe === 'produk') {
+          if (e.align === 'right') {          /* rata kanan: hitung lebar total dulu */
+            c.font = 'italic 700 ' + f + 'px ' + huruf; var w1 = c.measureText(k.produk || '').width;
+            c.font = '500 ' + f * 0.55 + 'px ' + huruf; x = x + w - (w1 + f * 0.15 + c.measureText(k.varian || '').width);
+          }
           var lebar = tulis(k.produk || '', f, 700, true); x += lebar + f * 0.15;
           tulis(k.varian || '', f * 0.55, 500);
         } else if (e.tipe === 'rekening' && k.samar) {
