@@ -9,6 +9,51 @@ window.KartuRekeningConfig = {
   "kartu": [
     {
       "nama": "Fikri Saputra",
+      "bank": "American Express",
+      "rekening": "1234567890",
+      "pesan": "",
+      "kategori": "Others",
+      "gaya": "gambar",
+      "produk": "",
+      "varian": "",
+      "tampilBank": "logo",
+      "logoUkuran": 100,
+      "watermark": false,
+      "samar": true,
+      "awal": 0,
+      "akhir": 4,
+      "c1": "#222222",
+      "c2": "#666666",
+      "redup": 25,
+      "logo": "assets/images/1797579953275-American_Express__Landscape_.png",
+      "logoMode": "ikut",
+      "logoWarna": "#ffffff",
+      "sembunyi": false,
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true,
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr",
+      "latarGambar": "assets/images/1797579917545-American_Express_Centurion__Black_Card_.jpg",
+      "tata": {
+        "logo": {
+          "hide": true
+        },
+        "jar": {
+          "hide": true
+        }
+      },
+      "tanpaHiasan": false,
+      "chip": "",
+      "warnaTeks": "#dedcd9"
+    },
+    {
+      "nama": "Fikri Saputra",
       "bank": "mtix",
       "rekening": "628980332737",
       "pesan": "",
@@ -210,50 +255,6 @@ window.KartuRekeningConfig = {
       "tukarAtas": false,
       "tukarBawah": false,
       "kodeJenis": "qr"
-    },
-    {
-      "nama": "Fikri Saputra",
-      "bank": "American Express",
-      "rekening": "1234567890",
-      "pesan": "",
-      "kategori": "Bank",
-      "gaya": "gambar",
-      "produk": "",
-      "varian": "",
-      "tampilBank": "logo",
-      "logoUkuran": 100,
-      "watermark": false,
-      "samar": true,
-      "awal": 0,
-      "akhir": 4,
-      "c1": "#222222",
-      "c2": "#666666",
-      "redup": 25,
-      "logo": "assets/images/1797579953275-American_Express__Landscape_.png",
-      "logoMode": "ikut",
-      "logoWarna": "#ffffff",
-      "sembunyi": false,
-      "popupQR": true,
-      "popupInfo": true,
-      "popupSub": true,
-      "popupCatatan": true,
-      "popupBagikan": true,
-      "popupUnduh": true,
-      "popupBayangan": true,
-      "tukarAtas": false,
-      "tukarBawah": false,
-      "kodeJenis": "qr",
-      "latarGambar": "assets/images/1797579917545-American_Express_Centurion__Black_Card_.jpg",
-      "tata": {
-        "logo": {
-          "hide": true
-        },
-        "jar": {
-          "hide": true
-        }
-      },
-      "tanpaHiasan": false,
-      "chip": ""
     },
     {
       "nama": "Fikri Saputra",
