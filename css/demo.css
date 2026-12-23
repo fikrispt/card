@@ -78,3 +78,7 @@ label.panjang textarea{width:100%;min-height:96px;resize:vertical;line-height:1.
 .mini .t-chip{background:#c9ccd3}
 .mini .t-jaringan{background:#ffffff80}
 .mini .t-rekening{background:#fff}
+.cek{display:grid;gap:6px;margin:8px 0 0;padding:0;list-style:none;font-size:12.5px}
+.cek li{padding:7px 10px;border-left:3px solid;border-radius:8px;line-height:1.4}
+.cek .galat{border-color:#ef4444;background:#ef444422}
+.cek .saran{border-color:#f59e0b;background:#f59e0b1f}

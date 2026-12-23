@@ -13,13 +13,17 @@ Unggah folder ke hosting HTTPS (mis. GitHub Pages), lalu di web mana pun:
 
 ## Atur isi
 1. Buka `demo.html`, pilih kartu, ubah pengaturan di panel kiri.
-2. Klik **Unduh .zip**, ekstrak ke folder proyek, timpa file lama, unggah ulang. Unggah **JS dan CSS sekaligus**; bila tampil banner kuning "versi CSS beda", file `css/kartu-rekening.css` di hosting belum terbarui. Saat menyematkan di web lain, pakai `<script src=".../js/kartu-rekening.js?v=19" data-target="#id">` (naikkan angkanya tiap rilis).
+2. Klik **Unduh .zip**, ekstrak ke folder proyek, timpa file lama, unggah ulang. Unggah **JS dan CSS sekaligus**; bila tampil banner kuning "versi CSS beda", file `css/kartu-rekening.css` di hosting belum terbarui. Saat menyematkan di web lain, pakai `<script src=".../js/kartu-rekening.js?v=21" data-target="#id">` (naikkan angkanya tiap rilis).
 
 Ukuran ideal gambar latar kartu: 1810 × 1000 px.
 
 ## Tata letak dan impor
 - **Tata letak** (grup di editor): pilih "Kartu ini saja" (default) atau "Semua kartu", lalu pilih salah satu dari 6 template posisi, atau "Kembalikan ke posisi default". Menggeser elemen di preview mengikuti pilihan yang sama.
 - **Impor config.js** (tombol ⭱ di kiri atas, atau seret file ke panel kiri): memuat lagi `config.js` hasil unduhan editor untuk dilanjutkan. Bisa diurungkan dengan ↶.
+
+## Rilis dan cek config
+- **Cek config**: grup di atas panel editor menampilkan masalah umum (nomor kosong, nomor kembar, nama kepanjangan, teks susah dibaca, kategori kosong, barcode tanpa gambar, CSS beda versi dengan JS). Sebelum Unduh, masalah serius ditanyakan dulu.
+- **Skrip rilis** (butuh Node.js, opsional): `node rilis.js` menaikkan versi aset di semua tempat sekaligus; `node rilis.js --cek` hanya memeriksa kesamaan. Unggah semua file `js/` dan `css/` yang berubah.
 
 ## Perhatian
 Semua isi situs statis bisa dilihat siapa saja. Jangan memasukkan data identitas, PIN, atau OTP.

@@ -12,6 +12,8 @@ Section "metode pembayaran" untuk web pribadi atau web orang lain, dipasang lewa
 - Nomor di pop-up berputar singkat berulang tiap N detik (default 3, bisa diatur) (efek blur tipis di tepi angka tersedia sebagai opsi, default mati); ikon mata sejajar tengah dengan nomor, dan saat dibuka semua digit tampil tebal-besar sama rata; di nomor tersamar pada kartu; kode scan per kartu bisa QR otomatis atau barcode dari gambar unggahan.
 - Tab kategori yang melebihi lebar layar digulir ke tengah saat pindah kategori sehingga tab di sampingnya terlihat. Perpindahan kategori hanya lewat tab.
 - Tata letak kartu bisa ditukar kiri/kanan per kartu: baris atas (logo bank <-> judul) dan baris bawah (nama <-> logo jaringan). Logo jaringan (Mastercard) bisa diganti gambar unggahan.
+- Pop-up: tombol Back dan geser ke bawah menutupnya; mengetuk QR/barcode membuka mode scan layar penuh (layar dijaga menyala); tombol "Salin lengkap" menyalin bank, nomor, dan nama. Angka nomor harus sejajar di semua ukuran layar.
+- Editor memeriksa config (Cek config) dan memberi peringatan sebelum unduh; ada skrip rilis untuk menyamakan versi aset.
 - Tata letak elemen kartu dapat diatur untuk satu kartu atau semua kartu (default: satu kartu), ada posisi default pabrik dan beberapa template variasi posisi; pengaturan bisa diterapkan satuan maupun ke semua.
 - Editor dapat mengimpor `config.js` hasil edit sebelumnya untuk dilanjutkan.
 - Editor: klik bagian kartu membuka kolom pengaturan yang tepat; saklar Edit lewat klik selalu melayang di atas preview.

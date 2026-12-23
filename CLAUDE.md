@@ -25,6 +25,7 @@
 
 ## Aturan pengiriman
 - Kirim **hanya file yang berubah**, dalam `Card.zip` (isi di dalam folder `Card/`, sesuai nama folder proyek pemilik), dengan struktur folder dipertahankan. Zip penuh hanya bila diminta.
+- Setiap rilis yang mengubah JS atau CSS widget: jalankan `node rilis.js` (naikkan versi di semua tempat) dan `node rilis.js --cek` sebelum mengirim.
 - Nama file `js/kartu-rekening.js` dan `css/kartu-rekening.css` tetap (keputusan pemilik). Setiap rilis yang menyentuh JS atau CSS widget: naikkan `VERSI` di JS, `--kr-v` di CSS, dan `?v=` di `index.html`/`demo.html` bersamaan. Beri tahu pemilik untuk mengunggah **semua** file widget yang berubah (JS dan CSS) ke hosting.
 - Setiap ada perubahan: perbarui `STATE.md`, `CHANGELOG.md`, dan `PRS.md`, plus dokumen lain yang terdampak; sertakan dalam zip. Lakukan sebelum batas token tercapai.
 - Jujur soal yang belum diuji.

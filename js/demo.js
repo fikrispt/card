@@ -78,6 +78,41 @@
     });
     return w;
   }
+  /* ---- Cek config: masalah yang sering terjadi, ditampilkan di grup "Cek config" dan sebelum unduh ---- */
+  function rl(hex) {
+    var m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return null;
+    var c = [0, 2, 4].map(function (i) { var v = parseInt(m[1].substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function kontras(k) {
+    if (cfg.desain.template === 'minimal') return null;
+    var warna = k.warnaTeks || cfg.desain.color || '#ffffff', g = k.gaya === 'kustom' ? [k.c1, k.c2] : (K.GAYA[k.gaya] || K.GAYA.biru), lt = rl(warna);
+    if (lt == null) return null;
+    var r = [g[0], g[1]].map(rl).filter(function (x) { return x != null; }).map(function (lb) { var a = Math.max(lt, lb), b = Math.min(lt, lb); return (a + 0.05) / (b + 0.05); });
+    return r.length ? Math.min.apply(null, r) : null;
+  }
+  function periksa() {
+    var m = [], kat = cfg.kategori || [], nomor = {};
+    function add(t, teks) { m.push({ t: t, teks: teks }); }
+    if (!cfg.kartu.length) add('galat', 'Belum ada kartu.');
+    else if (!cfg.kartu.some(function (k) { return !k.sembunyi; })) add('galat', 'Semua kartu disembunyikan: pengunjung tidak melihat apa pun.');
+    cfg.kartu.forEach(function (k) {
+      var n = k.bank || k.nama || 'Kartu', no = String(k.rekening || '').trim();
+      if (!no) add('galat', n + ': nomor kosong.');
+      else if (/[^\d\s-]/.test(no)) add('saran', n + ': nomor memuat huruf atau simbol; angka berputar dan QR paling cocok untuk angka.');
+      if (!String(k.bank || '').trim()) add('saran', 'Kartu "' + (k.nama || '?') + '": nama bank kosong.');
+      if (String(k.nama || '').length > 28) add('saran', n + ': nama pemilik panjang (' + k.nama.length + ' huruf), bisa terpotong di kartu.');
+      var kunci = (k.kategori || '') + '|' + no.replace(/\s/g, '');
+      if (no) { if (nomor[kunci]) add('saran', n + ': nomor sama dengan ' + nomor[kunci] + ' di kategori yang sama.'); else nomor[kunci] = n; }
+      if (k.kodeJenis === 'barcode' && !k.barcodeGambar) add('saran', n + ': jenis barcode dipilih tetapi gambar belum diunggah (pop-up memakai QR).');
+      if (k.tata) Object.keys(k.tata).forEach(function (id) { if (!cfg.desain.elemen.some(function (e) { return e.id === id; })) add('saran', n + ': penyesuaian posisi untuk elemen "' + id + '" tidak dipakai (elemen tidak ada).'); });
+      var kon = kontras(k); if (kon != null && kon < 2.2) add('saran', n + ': teks sangat sulit dibaca (kontras ' + kon.toFixed(1) + ':1). Ubah warna teks atau warna kartu.');
+    });
+    kat.forEach(function (c) { if (!cfg.kartu.some(function (k) { return k.kategori === c && !k.sembunyi; })) add('saran', 'Kategori "' + c + '" kosong, tabnya tidak tampil untuk pengunjung.'); });
+    var v = ($('preview') ? getComputedStyle($('preview')).getPropertyValue('--kr-v') : '') || '';
+    v = v.trim(); if (v && v !== K.VERSI) add('galat', 'CSS versi ' + v + ' tidak cocok dengan JS versi ' + K.VERSI + '. Unggah ulang css/kartu-rekening.css.');
+    return m;
+  }
   function el(tag, teks, par) { var e = document.createElement(tag); if (teks) e.textContent = teks; if (par) par.append(e); return e; }
   function tampil() {
     var v = JSON.parse(JSON.stringify(cfg));
@@ -249,6 +284,9 @@
   }
   function panel() {
     daftar(); $('panel').textContent = '';
+    var cc = grup('Cek config'), hasilCek = periksa(), nGalat = hasilCek.filter(function (x) { return x.t === 'galat'; }).length;
+    el('small', hasilCek.length ? nGalat + ' masalah serius, ' + (hasilCek.length - nGalat) + ' saran.' : 'Tidak ada masalah ditemukan. Siap diunduh.', cc);
+    if (hasilCek.length) { var ul = el('ul', '', cc); ul.className = 'cek'; hasilCek.forEach(function (x) { el('li', x.teks, ul).className = x.t; }); }
     var tp = grup('Template'), baris = el('div', '', tp); baris.className = 'mode';
     [['', 'Gradient'], ['minimal', 'Minimal'], ['glass', 'Glass']].forEach(function (o) {
       var b = el('button', o[1], baris); b.className = (cfg.desain.template || '') === o[0] ? 'aktif' : '';
@@ -405,7 +443,7 @@
     var pg = grup('Pop-up semua kartu'), PG = function () { return cfg.popup; };
     isian(pg, 'Tema pop-up', PG, 'tema', 'select', [['auto', 'ikut website'], ['terang', 'putih'], ['gelap', 'hitam']], true);
     isian(pg, 'Gaya animasi', PG, 'animasi', 'select', [['island', 'Dynamic Island'], ['halus', 'Halus (fade)'], ['mati', 'Tanpa animasi']], true);
-    [['Bayangan kartu', 'bayanganKartu'], ['Bayangan panel', 'bayanganPanel'], ['Blur latar belakang', 'blur'], ['Angka nomor berputar', 'angkaGulir'], ['Label kategori', 'chip'], ['Atas nama & bank', 'info'], ['Sub judul', 'sub'], ['Catatan', 'catatan'], ['Kode scan (QR / barcode)', 'qr'], ['Ikon mata di nomor kartu', 'mata'], ['Efek blur tipis di tepi angka', 'angkaBlur'], ['Tombol Bagikan', 'bagikan'], ['Tombol Unduh', 'unduh']]
+    [['Bayangan kartu', 'bayanganKartu'], ['Bayangan panel', 'bayanganPanel'], ['Blur latar belakang', 'blur'], ['Angka nomor berputar', 'angkaGulir'], ['Label kategori', 'chip'], ['Atas nama & bank', 'info'], ['Sub judul', 'sub'], ['Catatan', 'catatan'], ['Kode scan (QR / barcode)', 'qr'], ['Ikon mata di nomor kartu', 'mata'], ['Efek blur tipis di tepi angka', 'angkaBlur'], ['Tombol Bagikan', 'bagikan'], ['Tombol Unduh', 'unduh'], ['Tombol Back menutup pop-up', 'tombolBack'], ['Geser ke bawah untuk menutup', 'geserTutup'], ['Tombol "Salin lengkap"', 'salinLengkap']]
       .forEach(function (f) { isian(pg, f[0], PG, f[1], 'checkbox', null, true); });
     isian(pg, 'Putar ulang angka tiap (detik, 0 = mati)', PG, 'angkaInterval', 'range', [0, 30, 0.5], true);
     el('small', 'Mematikan di sini berlaku untuk semua kartu. Kartu tertentu bisa dimatikan sendiri di "Pop-up kartu ini". Kalau pop-up terasa berat di HP lama: matikan Blur latar belakang, atau pilih gaya Halus / Tanpa animasi.', pg);
@@ -463,13 +501,15 @@
   };
   $('unduh').onclick = function () {
     if (!window.JSZip) { $('pesan').textContent = 'JSZip gagal dimuat. Cek internet lalu muat ulang.'; return; }
+    var cek = periksa(), serius = cek.filter(function (x) { return x.t === 'galat'; });
+    if (serius.length && !window.confirm('Ada ' + serius.length + ' masalah serius:\n\n- ' + serius.map(function (x) { return x.teks; }).join('\n- ') + '\n\nTetap unduh?')) { buka = { 'Cek config': true }; panel(); return; }
     var zip = new JSZip(), s = JSON.stringify(cfg, null, 2);
     zip.file('js/config.js', 'window.KartuRekeningConfig = ' + s + ';\n');
     for (var p in files) if (s.indexOf(p) > -1) zip.file(p, files[p].split(',')[1], { base64: true });
     zip.generateAsync({ type: 'blob' }).then(function (blob) {
       var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = 'Rekening Card.zip'; a.click();
-      $('pesan').textContent = 'Ekstrak ke folder project, timpa file lama.';
+      a.href = URL.createObjectURL(blob); a.download = 'Card.zip'; a.click();
+      $('pesan').textContent = 'Ekstrak ke folder project, timpa file lama.' + (cek.length ? ' Ada ' + cek.length + ' catatan di grup Cek config.' : '');
     });
   };
   pasang(); panel(); simpan();
