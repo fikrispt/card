@@ -13,7 +13,7 @@ Unggah folder ke hosting HTTPS (mis. GitHub Pages), lalu di web mana pun:
 
 ## Atur isi
 1. Buka `demo.html`, pilih kartu, ubah pengaturan di panel kiri.
-2. Klik **Unduh .zip**, ekstrak ke folder proyek, timpa file lama, unggah ulang. Unggah **JS dan CSS sekaligus**; bila tampil banner kuning "versi CSS beda", file `css/kartu-rekening.css` di hosting belum terbarui. Saat menyematkan di web lain, pakai `<script src=".../js/kartu-rekening.js?v=21" data-target="#id">` (naikkan angkanya tiap rilis).
+2. Klik **Unduh .zip**, ekstrak ke folder proyek, timpa file lama, unggah ulang. Unggah **JS dan CSS sekaligus**; bila tampil banner kuning "versi CSS beda", file `css/kartu-rekening.css` di hosting belum terbarui. Saat menyematkan di web lain, pakai `<script src=".../js/kartu-rekening.js?v=22" data-target="#id">` (naikkan angkanya tiap rilis).
 
 Ukuran ideal gambar latar kartu: 1810 × 1000 px.
 

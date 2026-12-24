@@ -1,7 +1,7 @@
 (function () {
   var script = document.currentScript;
   var base = new URL('../', script.src).href;
-  var VERSI = '21';                        /* naikkan bersama --kr-v di css/kartu-rekening.css setiap rilis */
+  var VERSI = '22';                        /* naikkan bersama --kr-v di css/kartu-rekening.css setiap rilis */
   if (!document.getElementById('kr-font')) {
     var f = document.createElement('link');
     f.id = 'kr-font'; f.rel = 'stylesheet';
@@ -652,7 +652,8 @@
         if (bagiOn) tombolAksi(IKON.bagi, 'Bagikan', bagikan);
         if (unduhOn) ub = tombolAksi(IKON.unduh, 'Unduh', unduh);
         blok.push(aksi);
-        setTimeout(function () { if (tutupAktif === tutup) idle(siapkanBerkas); }, mode === 'island' ? 1100 : 450);
+        /* dijadwalkan setelah putaran angka selesai (lihat diam()); tanpa putaran angka: setelah animasi buka */
+        if (!gulirOn) jadwalkanBerkas(mode === 'island' ? 1100 : 450);
       }
 
       isi.append.apply(isi, blok); panel.append(bg, isi);
@@ -689,25 +690,32 @@
       var tUlang = 0, tRepouso = 0, bergerak = false, detik = isFinite(+P.angkaInterval) ? +P.angkaInterval : 3;
       /* Kondisi BERHENTI = satu angka biasa tanpa transform. Strip bergulir hanya dibuat selama animasi lalu dibuang,
          sehingga posisi akhir semua digit identik seperti teks normal (tidak bergantung pembulatan tinggi baris di HP). */
-      function diam() {
-        strips.forEach(function (s) { var st = s[0].style; st.transition = 'none'; st.transitionDelay = '0ms'; st.transform = 'none'; st.willChange = ''; s[0].textContent = s[1]; });
-        roll.classList.remove('gerak'); bergerak = false;
+      var berkasDijadwal = false;
+      function jadwalkanBerkas(ms) {
+        if (!aksi || berkasDijadwal) return;
+        berkasDijadwal = true;
+        setTimeout(function () { if (tutupAktif === tutup) idle(siapkanBerkas); }, ms);
       }
+      function diam() {
+        /* posisi akhir strip = posisi asli angka, jadi membuang baris di atasnya tidak mengubah apa pun yang terlihat */
+        strips.forEach(function (s) { var st = s[0].style; st.transition = 'none'; st.transitionDelay = '0ms'; st.transform = 'none'; s[0].textContent = s[1]; });
+        roll.classList.remove('gerak'); bergerak = false; jadwalkanBerkas(250);
+      }
+      /* Angka tujuan ada di posisi aslinya; angka-angka sebelumnya ditumpuk DI ATAS-nya (.atas). Strip mulai tergeser turun
+         sebanyak N baris lalu meluncur naik ke 0, sehingga tidak ada lompatan apa pun saat berhenti. */
       function putar(dariNol, jeda) {
         bergerak = true;
         strips.forEach(function (s) {
           var langkah = dariNol ? 10 + s[1] : 10, awal = dariNol ? 0 : s[1], baris = [], q;
-          for (q = 0; q <= langkah; q++) baris.push((awal + q) % 10);
-          s[0].textContent = baris.join('\n');
-          var st = s[0].style; st.transition = 'none'; st.transitionDelay = '0ms'; st.transform = 'none'; st.willChange = 'transform';
+          for (q = 0; q < langkah; q++) baris.push((awal + q) % 10);
+          var st = s[0].style; st.transition = 'none'; st.transitionDelay = '0ms';
+          s[0].textContent = s[1]; s[0].append(el('span', 'atas', baris.join('\n')));
+          st.transform = 'translateY(' + langkah * 100 + '%)';
         });
         void roll.offsetWidth;
-        strips.forEach(function (s, i) {
-          var langkah = dariNol ? 10 + s[1] : 10, st = s[0].style;
-          st.transition = ''; st.transitionDelay = i * jeda + 'ms'; st.transform = 'translateY(' + (-langkah / (langkah + 1) * 100) + '%)';
-        });
+        strips.forEach(function (s, i) { var st = s[0].style; st.transition = ''; st.transitionDelay = i * jeda + 'ms'; st.transform = 'translateY(0%)'; });
         if (P.angkaBlur === true) roll.classList.add('gerak');        /* fade tepi hanya selama bergerak */
-        clearTimeout(tRepouso); tRepouso = setTimeout(diam, 1100 + strips.length * jeda + 120);
+        clearTimeout(tRepouso); tRepouso = setTimeout(diam, 1000 + strips.length * jeda + 100);
       }
       /* putar singkat: kembali ke digit yang sama lalu berputar satu kali penuh; angka tidak berubah */
       function putarSingkat() {
