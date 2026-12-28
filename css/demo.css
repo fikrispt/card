@@ -12,7 +12,7 @@ main.hp #layar{width:375px;max-width:calc(100% - 24px);height:min(720px,94vh);di
 small{display:block;margin:6px 0;color:#8d8f98}
 aside{overflow:auto;background:#141518;border-right:1px solid #ffffff14;padding:0 16px 24px}
 aside header{position:sticky;top:0;z-index:2;display:flex;gap:6px;align-items:center;padding:14px 0;background:#141518}
-header b{flex:1;font-size:16px}
+header b{flex:1;font-size:15px;white-space:nowrap}
 button,input,select{font:inherit;color:inherit;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:10px;padding:8px 11px}
 button{cursor:pointer}
 button:hover{border-color:#8884}
@@ -64,7 +64,7 @@ option{background:#1b1c20}
 textarea{font:inherit;color:#ececef;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:10px;padding:8px 11px}
 label.panjang{flex-direction:column;align-items:stretch;gap:6px}
 label.panjang textarea{width:100%;min-height:96px;resize:vertical;line-height:1.5}
-#melayang{position:sticky;top:12px;z-index:60;height:0;overflow:visible;display:flex;justify-content:center;pointer-events:none}
+#melayang{position:sticky;top:12px;z-index:60;height:0;overflow:visible;display:flex;justify-content:center;align-items:flex-start;pointer-events:none}
 #melayang .pil{pointer-events:auto;display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);padding:9px 16px;border:1px solid #ffffff24;border-radius:99px;background:#141518f2;box-shadow:0 10px 30px #0006}
 .sorot{border-radius:10px;animation:sorot 1.6s ease}
 @keyframes sorot{0%,70%{background:#3b82f633;box-shadow:0 0 0 4px #3b82f655}100%{background:transparent;box-shadow:0 0 0 0 #0000}}
@@ -82,3 +82,7 @@ label.panjang textarea{width:100%;min-height:96px;resize:vertical;line-height:1.
 .cek li{padding:7px 10px;border-left:3px solid;border-radius:8px;line-height:1.4}
 .cek .galat{border-color:#ef4444;background:#ef444422}
 .cek .saran{border-color:#f59e0b;background:#f59e0b1f}
+#melayang .pil button{flex:none;padding:6px 11px;border:1px solid #ffffff2e;border-radius:99px;background:#ffffff14;color:#fff;font:700 12.5px/1.2 inherit;font-family:inherit;white-space:nowrap;cursor:pointer}
+#melayang .pil button:hover{background:#ffffff2e}
+#melayang #pesan{max-width:220px;font-size:11.5px}
+.orn-judul{display:block;margin:14px 0 4px;font-size:13px}

@@ -50,7 +50,8 @@ window.KartuRekeningConfig = {
       },
       "tanpaHiasan": false,
       "chip": "",
-      "warnaTeks": "#dedcd9"
+      "warnaTeks": "#dedcd9",
+      "produkSkala": 100
     },
     {
       "nama": "Fikri Saputra",
@@ -85,7 +86,8 @@ window.KartuRekeningConfig = {
       "popupBayangan": true,
       "tukarAtas": false,
       "tukarBawah": false,
-      "kodeJenis": "qr"
+      "kodeJenis": "qr",
+      "produkSkala": 100
     },
     {
       "nama": "Fikri Saputra",
@@ -120,7 +122,8 @@ window.KartuRekeningConfig = {
       "popupBayangan": true,
       "tukarAtas": false,
       "tukarBawah": false,
-      "kodeJenis": "qr"
+      "kodeJenis": "qr",
+      "produkSkala": 100
     },
     {
       "nama": "Fikri Saputra",
@@ -155,7 +158,8 @@ window.KartuRekeningConfig = {
       "popupBayangan": true,
       "tukarAtas": false,
       "tukarBawah": false,
-      "kodeJenis": "qr"
+      "kodeJenis": "qr",
+      "produkSkala": 100
     },
     {
       "nama": "Fikri Saputra",
@@ -188,7 +192,8 @@ window.KartuRekeningConfig = {
       "popupBayangan": true,
       "tukarAtas": false,
       "tukarBawah": false,
-      "kodeJenis": "qr"
+      "kodeJenis": "qr",
+      "produkSkala": 100
     },
     {
       "nama": "Fikri Saputra",
@@ -221,7 +226,8 @@ window.KartuRekeningConfig = {
       "popupBayangan": true,
       "tukarAtas": false,
       "tukarBawah": false,
-      "kodeJenis": "qr"
+      "kodeJenis": "qr",
+      "produkSkala": 100
     },
     {
       "nama": "Fikri Saputra",
@@ -254,7 +260,8 @@ window.KartuRekeningConfig = {
       "popupBayangan": true,
       "tukarAtas": false,
       "tukarBawah": false,
-      "kodeJenis": "qr"
+      "kodeJenis": "qr",
+      "produkSkala": 100
     },
     {
       "nama": "Fikri Saputra",
@@ -287,7 +294,8 @@ window.KartuRekeningConfig = {
       "popupBayangan": true,
       "tukarAtas": false,
       "tukarBawah": false,
-      "kodeJenis": "qr"
+      "kodeJenis": "qr",
+      "produkSkala": 100
     },
     {
       "nama": "Fikri Saputra",
@@ -320,7 +328,8 @@ window.KartuRekeningConfig = {
       "popupBayangan": true,
       "tukarAtas": false,
       "tukarBawah": false,
-      "kodeJenis": "qr"
+      "kodeJenis": "qr",
+      "produkSkala": 100
     },
     {
       "nama": "Fikri Saputra",
@@ -354,7 +363,8 @@ window.KartuRekeningConfig = {
       "popupBayangan": true,
       "tukarAtas": false,
       "tukarBawah": false,
-      "kodeJenis": "qr"
+      "kodeJenis": "qr",
+      "produkSkala": 100
     },
     {
       "nama": "Fikri Saputra",
@@ -388,7 +398,8 @@ window.KartuRekeningConfig = {
       "popupBayangan": true,
       "tukarAtas": false,
       "tukarBawah": false,
-      "kodeJenis": "qr"
+      "kodeJenis": "qr",
+      "produkSkala": 100
     },
     {
       "nama": "Fikri Saputra",
@@ -424,7 +435,57 @@ window.KartuRekeningConfig = {
       "popupBayangan": true,
       "tukarAtas": false,
       "tukarBawah": false,
-      "kodeJenis": "qr"
+      "kodeJenis": "qr",
+      "produkSkala": 100
+    },
+    {
+      "nama": "Fikri Saputra",
+      "bank": "Indomaret",
+      "rekening": "08980332737",
+      "pesan": "Code : 9999990088265342",
+      "kategori": "Member",
+      "gaya": "gambar",
+      "produk": "MyPoin",
+      "varian": "",
+      "tanpaHiasan": true,
+      "tampilBank": "logo",
+      "logoUkuran": 115,
+      "watermark": false,
+      "samar": true,
+      "awal": 0,
+      "akhir": 4,
+      "c1": "#eb1b28",
+      "c2": "#eb1b28",
+      "redup": 0,
+      "logo": "assets/images/1798262768790-Indomaret.png",
+      "logoMode": "ikut",
+      "logoWarna": "#ffffff",
+      "sembunyi": false,
+      "warnaTeks": "#0f0001",
+      "chip": "silver",
+      "popupQR": true,
+      "popupInfo": true,
+      "popupSub": true,
+      "popupCatatan": true,
+      "popupBagikan": true,
+      "popupUnduh": true,
+      "popupBayangan": true,
+      "tukarAtas": false,
+      "tukarBawah": false,
+      "kodeJenis": "qr",
+      "latarGambar": "assets/images/1798262724998-Card_Indomaret.png",
+      "tata": {
+        "logo": {
+          "x": 47,
+          "y": 7
+        },
+        "produk": {
+          "x": 7,
+          "y": 9
+        }
+      },
+      "produkSkala": 80,
+      "produkGambar": "assets/images/1798438278405-My_Poin.png"
     },
     {
       "nama": "Fikri Saputra",
@@ -461,11 +522,12 @@ window.KartuRekeningConfig = {
       "popupBayangan": true,
       "tukarAtas": false,
       "tukarBawah": false,
-      "kodeJenis": "qr"
+      "kodeJenis": "qr",
+      "produkSkala": 100
     },
     {
       "nama": "Fikri Saputra",
-      "bank": "Timezone",
+      "bank": "Lotte Mart",
       "rekening": "08980332737",
       "pesan": "Code : 9999990088265342",
       "kategori": "Member",
@@ -498,7 +560,8 @@ window.KartuRekeningConfig = {
       "popupBayangan": true,
       "tukarAtas": true,
       "tukarBawah": true,
-      "kodeJenis": "qr"
+      "kodeJenis": "qr",
+      "produkSkala": 100
     },
     {
       "nama": "Fikri Saputra",
@@ -534,7 +597,8 @@ window.KartuRekeningConfig = {
       "popupBayangan": true,
       "tukarAtas": false,
       "tukarBawah": false,
-      "kodeJenis": "qr"
+      "kodeJenis": "qr",
+      "produkSkala": 100
     },
     {
       "nama": "Fikri Saputra",
@@ -568,7 +632,8 @@ window.KartuRekeningConfig = {
       "popupBayangan": true,
       "tukarAtas": false,
       "tukarBawah": false,
-      "kodeJenis": "qr"
+      "kodeJenis": "qr",
+      "produkSkala": 100
     },
     {
       "nama": "Fikri Saputra",
@@ -602,7 +667,8 @@ window.KartuRekeningConfig = {
       "popupBayangan": true,
       "tukarAtas": false,
       "tukarBawah": false,
-      "kodeJenis": "qr"
+      "kodeJenis": "qr",
+      "produkSkala": 100
     },
     {
       "nama": "Fikri Saputra",
@@ -636,7 +702,8 @@ window.KartuRekeningConfig = {
       "popupBayangan": true,
       "tukarAtas": false,
       "tukarBawah": false,
-      "kodeJenis": "qr"
+      "kodeJenis": "qr",
+      "produkSkala": 100
     },
     {
       "nama": "Fikri Saputra",
@@ -672,7 +739,8 @@ window.KartuRekeningConfig = {
       "keterangan": "test",
       "tukarAtas": false,
       "tukarBawah": false,
-      "kodeJenis": "qr"
+      "kodeJenis": "qr",
+      "produkSkala": 100
     }
   ],
   "tema": "auto",
@@ -928,7 +996,10 @@ window.KartuRekeningConfig = {
     "unduh": true,
     "mata": true,
     "angkaInterval": 3,
-    "angkaBlur": true
+    "angkaBlur": true,
+    "tombolBack": true,
+    "geserTutup": true,
+    "salinLengkap": true
   },
   "warnaLogo": {
     "mode": "asli",

@@ -1,7 +1,7 @@
 (function () {
   var script = document.currentScript;
   var base = new URL('../', script.src).href;
-  var VERSI = '22';                        /* naikkan bersama --kr-v di css/kartu-rekening.css setiap rilis */
+  var VERSI = '25';                        /* naikkan bersama --kr-v di css/kartu-rekening.css setiap rilis */
   if (!document.getElementById('kr-font')) {
     var f = document.createElement('link');
     f.id = 'kr-font'; f.rel = 'stylesheet';
@@ -74,7 +74,7 @@
     label: T(false, 'PAYMENT INFORMATION', 11, { spasi: .18 }), judul: T(true, 'Payment Methods', 28, { jarak: 4 }),
     sub: T(true, 'Choose your preferred payment method.', 15), bantu: T(true, 'Tap a card to view details', 14),
     desk: T(false, 'Nomor rekening bisa disalin dengan satu ketukan.', 12) };
-  var IKON = {
+  var IKON_TEKS = {   /* ikon teks bawah kartu; IKON (di bawah) untuk tombol pop-up */
     tap: 'M9 11V5a2 2 0 0 1 4 0v6l5 1.5a2 2 0 0 1 1.4 2.3L18 21h-7l-5-6c-1-1.5.7-3 2-2z',
     geser: 'M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5',
     info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.1',
@@ -112,11 +112,13 @@
     c.teks = Object.assign(copy(TEKS), t);
     ['label', 'judul', 'sub', 'bantu', 'desk'].forEach(function (x) { c.teks[x] = Object.assign(copy(TEKS[x]), t[x]); });
     c.kategori = (c.kategori || ['Bank', 'E-Wallet']).slice();
+    c.kartu = c.kartu || [];
     c.kartu.forEach(function (k, i) {
+      ['nama', 'bank', 'rekening'].forEach(function (n) { if (k[n] === undefined || k[n] === null) k[n] = ''; });
       k.kategori = k.kategori || 'Bank';
       if (c.kategori.indexOf(k.kategori) < 0) c.kategori.push(k.kategori);
       k.gaya = k.gaya || G[i % G.length];
-      var awalan = { tampilBank: 'logo', logoUkuran: 100, logoMode: 'ikut', logoWarna: '#ffffff', sembunyi: false, popupQR: true, popupInfo: true, popupSub: true, popupCatatan: true, popupBagikan: true, popupUnduh: true, popupBayangan: true, tukarAtas: false, tukarBawah: false, kodeJenis: 'qr', watermark: true, samar: !c.desain || c.desain.masker !== false, awal: 0, akhir: 4, c1: '#222222', c2: '#666666', redup: 25 };
+      var awalan = { tampilBank: 'logo', logoUkuran: 100, logoMode: 'ikut', logoWarna: '#ffffff', sembunyi: false, popupQR: true, popupInfo: true, popupSub: true, popupCatatan: true, popupBagikan: true, popupUnduh: true, popupBayangan: true, tukarAtas: false, tukarBawah: false, produkSkala: 100, kodeJenis: 'qr', watermark: true, samar: !c.desain || c.desain.masker !== false, awal: 0, akhir: 4, c1: '#222222', c2: '#666666', redup: 25 };
       for (var x in awalan) if (k[x] === undefined) k[x] = awalan[x];
       if (k.produk === undefined) { k.produk = ['Paspor', 'Saving', 'Saving', 'Savings'][i % 4]; k.varian = i % 4 ? 'debit' : 'platinum debit'; }
     });
@@ -191,7 +193,7 @@
       var b = el('span', 'el el-' + e.tipe), s = b.style, v = '';
       b.dataset.id = e.id;
       s.left = e.x + '%'; s.top = e.y + '%'; s.width = e.w + '%'; s.zIndex = i + 1;
-      s.color = e.color; s.textAlign = e.align; s.fontFamily = FONT[e.font]; s.fontWeight = e.weight;
+      s.color = (k.warna && k.warna[e.tipe]) || e.color; s.textAlign = e.align; s.fontFamily = FONT[e.font]; s.fontWeight = e.weight;
       s.fontSize = e.size + 'cqw'; s.letterSpacing = e.spacing + 'em'; s.opacity = e.opacity; s.borderRadius = e.radius + 'px';
       var g = GAYA[k.gaya] || GAYA.biru;
       if (e.tipe === 'chip') { s.height = e.h + 'cqw'; b.classList.add(k.chip || g[2]); b.innerHTML = CHIP; }
@@ -204,7 +206,15 @@
       } else if (e.tipe === 'watermark') {
         s.height = e.h + 'cqw';
         if (k.logo) b.append(gambarLogo(k.logo, wl, 'center'));
-      } else if (e.tipe === 'produk') { b.append(el('em', '', k.produk), el('small', '', ' ' + (k.varian || ''))); }
+      } else if (e.tipe === 'produk') {
+        if (k.produkGambar) {                 /* gambar/logo menggantikan teks produk; varian tetap tampil */
+          b.classList.add('produk-gambar');
+          s.height = e.size * 1.7 * (k.produkSkala || 100) / 100 + 'cqw';
+          s.justifyContent = e.align === 'right' ? 'flex-end' : e.align === 'center' ? 'center' : 'flex-start';
+          var pg = el('img'); pg.src = src(k.produkGambar); pg.alt = k.produk || ''; pg.draggable = false; b.append(pg);
+          if (k.varian) b.append(el('small', '', k.varian));
+        } else b.append(el('em', '', k.produk), el('small', '', ' ' + (k.varian || '')));
+      }
       else if (e.tipe === 'rekening' && k.samar) {
         var no = String(k.rekening).replace(/\s/g, ''), a = +k.awal || 0, z = +k.akhir || 0;
         if (a + z >= no.length) v = no;
@@ -222,6 +232,15 @@
       } else v = e.tipe === 'teks' || e.tipe === 'ikon' ? e.isi : k[e.tipe] || '';
       if (v) b.textContent = v;
       isi.append(b);
+    });
+    /* ornamen: gambar/logo tambahan milik kartu, di belakang teks (default) atau di depannya */
+    (k.ornamen || []).forEach(function (o) {
+      if (!o.src) return;
+      var b = el('span', 'el el-ornamen'), s = b.style, im = el('img');
+      b.dataset.id = 'orn:' + o.id; s.left = o.x + '%'; s.top = o.y + '%'; s.width = o.w + '%';
+      s.opacity = o.opacity === undefined ? 1 : o.opacity; s.zIndex = o.depan ? 50 : 0;
+      if (o.putar) s.transform = 'rotate(' + o.putar + 'deg)';
+      im.src = src(o.src); im.alt = ''; im.draggable = false; b.append(im); isi.append(b);
     });
     return c;
   }
@@ -263,7 +282,7 @@
         g[1].forEach(function (x) {
           var o = t[x]; if (!o.tampil || !o.isi) return;
           var p = el(x === 'judul' ? 'h2' : 'p', 't-' + x), s = p.style;
-          if (x === 'bantu' && IKON[t.ikon]) p.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + IKON[t.ikon] + '"/></svg>';
+          if (x === 'bantu' && IKON_TEKS[t.ikon]) p.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + IKON_TEKS[t.ikon] + '"/></svg>';
           p.append(o.isi);
           s.fontFamily = FONT[o.font]; s.fontSize = o.ukuran + 'px'; s.color = o.warna; s.letterSpacing = o.spasi + 'em'; s.marginTop = o.jarak + 'px';
           if (o.warna) s.opacity = 1;
@@ -314,7 +333,7 @@
       petunjukTepi();
     }
     function ganti(x, i) {
-      cancelAnimationFrame(raf); raf = 0;
+      cancelAnimationFrame(raf); raf = 0; tLalu = 0;
       pakai(x); pos = target = Math.max(0, grup.indexOf(i)); terakhir = indeks(pos);
       isiTitik(); titikAktif(); sorot(); tengahkan(true); draw();
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -345,7 +364,7 @@
       cfg.kartu.forEach(function (k, i) { if (!terlihat(k)) return; if (pertama < 0) pertama = i; if (sama < 0 && k.kategori === kt) sama = i; });
       mulai = sama >= 0 ? sama : Math.max(0, pertama);
     }
-    var awal = cfg.kartu[mulai], kat, grup, n, loop;
+    var awal = cfg.kartu[mulai] || { kategori: cfg.kategori[0] }, kat, grup, n, loop;
     function pakai(x) {
       kat = x; grup = [];
       cfg.kartu.forEach(function (k, i) { if (k.kategori === x && terlihat(k)) grup.push(i); });
@@ -399,13 +418,17 @@
         c.tabIndex = a < 0.4 ? 0 : -1;
       });
     }
-    function tick() {
+    var tLalu = 0;
+    function tick(t) {
+      /* faktor dihitung dari selang waktu, jadi sama cepat di layar 60Hz, 90Hz, maupun 120Hz */
+      var dt = tLalu && t > tLalu ? Math.min(64, t - tLalu) : 16.7; tLalu = t;
       var diff = target - pos;
       var instan = matchMedia('(prefers-reduced-motion: reduce)').matches;
       titikAktif();
-      pos = instan || Math.abs(diff) < 0.002 ? target : pos + diff * 0.12;
+      pos = instan || Math.abs(diff) < 0.002 ? target : pos + diff * (1 - Math.pow(0.88, dt / 16.7));
       draw();
       raf = pos === target ? 0 : requestAnimationFrame(tick);
+      if (!raf) tLalu = 0;
     }
     function run() { if (!raf) raf = requestAnimationFrame(tick); }
     function indeks(t) { return grup[((Math.round(t) % n) + n) % n]; }
@@ -460,7 +483,7 @@
       var ok = document.execCommand('copy'); t.remove();
       return ok ? Promise.resolve() : Promise.reject();
     }
-    var tutupAktif = null, tutupScan = null, punyaRiwayat = false;
+    var tutupAktif = null, tutupScan = null, punyaRiwayat = false, tutupPaksa = null;
     /* tombol Back browser/HP menutup pop-up (bukan keluar dari halaman). popstate yang berasal dari history.back() milik kita sendiri diabaikan
        lewat penanda waktu bersama (window.__krTahan), supaya aman juga bila ada lebih dari satu widget di halaman. */
     function onPop() {
@@ -724,6 +747,7 @@
         putar(false, 28);
       }
       function gulir(langsung) {
+        if (tutupAktif !== tutup) return;          /* pop-up sudah ditutup sebelum giliran berputar */
         if (langsung) return diam();
         putar(true, 38);
         if (gulirOn && detik > 0 && !tUlang) tUlang = setInterval(putarSingkat, Math.max(1.5, detik) * 1000);
@@ -731,7 +755,7 @@
       function selesai() {
         aktif.forEach(function (a) { a.cancel(); }); clearTimeout(tToast); clearInterval(tUlang); clearTimeout(tRepouso);
         if (tutupScan) tutupScan();
-        dlg.classList.remove('menutup'); tutupAktif = null; if (dlg.open) dlg.close();
+        dlg.classList.remove('menutup'); tutupAktif = null; tutupPaksa = null; if (dlg.open) dlg.close();
         if (punyaRiwayat) { punyaRiwayat = false; window.__krTahan = Date.now() + 500; history.back(); }
       }
       function tutup() {
@@ -754,7 +778,7 @@
         }
         aktif.push(a); a.onfinish = selesai;
       }
-      x.onclick = tutup; tutupAktif = tutup;
+      x.onclick = tutup; tutupAktif = tutup; tutupPaksa = selesai;
 
       if (opt.bingkai) dlg.show(); else dlg.showModal();
       if (!opt.bingkai && P.tombolBack !== false && window.history && history.pushState) { try { history.pushState({ krPopup: 1 }, '', location.href); punyaRiwayat = true; } catch (e2) {} }
@@ -801,13 +825,14 @@
     };
     css.onerror = function () { peringatan('css/kartu-rekening.css tidak bisa dimuat dari ' + base + 'css/. Periksa nama folder dan unggahan file.'); };
     titikAktif();
-    host._kr = function () { window.removeEventListener('popstate', onPop); ro.disconnect(); mo.disconnect(); mq.removeEventListener('change', tema); cancelAnimationFrame(raf); };
+    host._kr = function () { if (tutupPaksa) tutupPaksa(); window.removeEventListener('popstate', onPop); ro.disconnect(); mo.disconnect(); mq.removeEventListener('change', tema); cancelAnimationFrame(raf); };
     if (opt.editing) stage.classList.add('edit');
     return {
       ke: function (i) { if (!terlihat(cfg.kartu[i])) return; if (cfg.kartu[i].kategori !== kat) return ganti(cfg.kartu[i].kategori, i); var d = offset(i); go(Math.round(target + d)); },
       segarkan: function (v) {
         v = siapkan(v);
         cards.forEach(function (c, i) {
+          if (!v.kartu[i]) return;          /* jumlah kartu berubah: pakai mount() untuk menambah atau menghapus */
           Object.assign(cfg.kartu[i], v.kartu[i]);
           Object.keys(cfg.kartu[i]).forEach(function (n) { if (!(n in v.kartu[i])) delete cfg.kartu[i][n]; });   /* kunci yang dihapus di editor (mis. tata) ikut hilang */
           var baru = kartu(v.kartu[i], v);
@@ -827,11 +852,17 @@
   if (sel) {
     var start = function () {
       var host = document.querySelector(sel);
-      if (!host) return;
-      if (window.KartuRekeningConfig) return mount(host, window.KartuRekeningConfig);
+      if (!host) return console.error('[kartu-rekening] elemen "' + sel + '" (data-target) tidak ditemukan.');
+      function lapor(teks, e) { console.error('[kartu-rekening] ' + teks, e || ''); host.textContent = teks; }
+      function pasang() {
+        if (!window.KartuRekeningConfig) return lapor('js/config.js termuat tetapi tidak berisi config. Periksa isi file.');
+        try { mount(host, window.KartuRekeningConfig); } catch (e) { lapor('Kartu tidak bisa ditampilkan: config bermasalah.', e); }
+      }
+      if (window.KartuRekeningConfig) return pasang();
       var s = document.createElement('script');
-      s.src = base + 'js/config.js';
-      s.onload = function () { mount(host, window.KartuRekeningConfig); };
+      s.src = base + 'js/config.js?t=' + Math.floor(Date.now() / 60000);   /* paling lama 1 menit di cache, agar perubahan data cepat tampil */
+      s.onload = pasang;
+      s.onerror = function () { lapor('js/config.js tidak bisa dimuat. Periksa nama folder dan unggahan file.'); };
       document.head.appendChild(s);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

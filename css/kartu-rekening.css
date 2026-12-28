@@ -6,7 +6,10 @@
 .card{position:absolute;left:50%;top:50%;width:min(86%,420px);aspect-ratio:1.81;overflow:hidden;cursor:pointer;touch-action:none;container-type:inline-size;backdrop-filter:blur(14px);will-change:transform,opacity}
 .isi{position:absolute;inset:0;display:block}
 .el{position:absolute;display:block;line-height:1.25;overflow:hidden;overflow-wrap:anywhere}
-.el img{width:100%;height:100%;display:block;border-radius:inherit}
+.el img{width:100%;height:100%;display:block}
+.el-foto img{border-radius:inherit}
+/* logo, gambar produk, ornamen, watermark: tampil utuh, tidak dipotong sudut membulat elemen */
+.el-logo,.el-watermark,.el-produk.produk-gambar,.el-ornamen{overflow:visible;border-radius:0!important}
 .el.kosong{display:grid;place-items:center;background:#8b93a555}
 .status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .edit .card[tabindex="0"] .el{cursor:move}
@@ -125,7 +128,7 @@ dialog.menutup::backdrop{animation:isl-bd .3s ease reverse both}
 .barcode-kotak{display:grid;place-items:center;padding:12px 14px;border:1px solid var(--g);border-radius:16px;background:#fff}
 .barcode-kotak img{display:block;width:100%;max-height:120px;object-fit:contain}
 .isl-hint.tengah{margin:0;padding:0;text-align:center}
-:host{--kr-v:22}
+:host{--kr-v:25}
 .isl-bar{position:relative}
 .isl-bar.seret{touch-action:none;cursor:grab}
 .isl-bar.seret::before{content:"";position:absolute;left:50%;top:-10px;width:38px;height:4px;margin-left:-19px;border-radius:4px;background:var(--g)}
@@ -139,3 +142,6 @@ dialog.bingkai .scan{position:absolute}
 .scan-info{margin:0;color:#6b6f7a;font-size:13px}
 .scan-tutup{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;padding:10px 18px;border:0;border-radius:99px;background:#1111131a;color:inherit;font:700 14px Urbanist,system-ui,sans-serif;cursor:pointer}
 .qr-kotak:focus-visible,.barcode-kotak:focus-visible{outline:2px solid #3b82f6;outline-offset:2px}
+.el-produk.produk-gambar{display:flex;align-items:center;gap:1.5cqw}
+.el-produk.produk-gambar img{width:auto;max-width:100%;height:100%;object-fit:contain}
+.el-ornamen img{width:100%;height:auto;display:block}

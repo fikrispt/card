@@ -85,7 +85,7 @@
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   }
   function kontras(k) {
-    if (cfg.desain.template === 'minimal') return null;
+    if (cfg.desain.template === 'minimal' || k.gaya === 'gambar') return null;   /* latar gambar: warna tidak bisa dinilai */
     var warna = k.warnaTeks || cfg.desain.color || '#ffffff', g = k.gaya === 'kustom' ? [k.c1, k.c2] : (K.GAYA[k.gaya] || K.GAYA.biru), lt = rl(warna);
     if (lt == null) return null;
     var r = [g[0], g[1]].map(rl).filter(function (x) { return x != null; }).map(function (lb) { var a = Math.max(lt, lb), b = Math.min(lt, lb); return (a + 0.05) / (b + 0.05); });
@@ -125,6 +125,7 @@
       onChange: function (i) { pilih = i; panel(); },
       onSelect: function (i, id) {
         pilih = i; var f = null;
+        if (id && id.indexOf('orn:') === 0) { buka = { 'Ornamen': true }; panel(); return; }
         if (id) {
           eid = id; var ee = cfg.desain.elemen.find(function (x) { return x.id === id; }); f = ee && FOKUS[ee.tipe];
           buka = {}; buka[f ? f[0] : 'Posisi & ukuran'] = true;
@@ -132,6 +133,11 @@
         panel(); if (f) fokusKe(f[1]);
       },
       onPindah: function (i, id, x, y) {
+        if (id.indexOf('orn:') === 0) {
+          pilih = i; var o = (akun().ornamen || []).filter(function (r) { return 'orn:' + r.id === id; })[0];
+          if (o) { o.x = x; o.y = y; buka = { 'Ornamen': true }; ubah(); panel(); }
+          return;
+        }
         eid = id; var e = elemen(), kk = cfg.kartu[i] || akun();
         if ((kk.tukarAtas && /^(produk|logo)$/.test(e.tipe)) || (kk.tukarBawah && /^(nama|jaringan)$/.test(e.tipe))) {
           $('pesan').textContent = 'Posisi elemen ini mengikuti "Tukar posisi". Matikan Tukar posisi di Tampilan kartu ini untuk memindahkannya manual.'; segar(); return;
@@ -298,6 +304,9 @@
     var a = grup('Data rekening');
     [['Nama pemilik', 'nama'], ['Bank', 'bank'], ['No. rekening', 'rekening'], ['Sub judul pop-up', 'pesan'], ['Produk', 'produk'], ['Varian', 'varian']]
       .forEach(function (f) { isian(a, f[0], akun, f[1], 'text'); });
+    isian(a, 'Gambar produk', akun, 'produkGambar', 'file');
+    if (akun().produkGambar) isian(a, 'Ukuran gambar produk', akun, 'produkSkala', 'range', [40, 250, 5]);
+    el('small', 'Gambar/logo menggantikan teks Produk (Varian tetap tampil). PNG transparan paling rapi.', a);
     isian(a, 'Catatan di pop-up', akun, 'keterangan', 'textarea', 'Satu baris = satu paragraf');
     el('small', 'Sub judul tampil di kanan atas pop-up. Tulis "Label : isi", contoh: No.Telp : 0812xxxx. Catatan tampil di bawahnya; tekan Enter untuk paragraf baru.', a);
     isian(a, 'Kategori', akun, 'kategori', 'select', cfg.kategori.map(function (x) { return [x, x]; }), true);
@@ -333,6 +342,56 @@
     }
     tombol(h, [['Terapkan ke semua kartu', function () { var x = akun(); cfg.kartu.forEach(function (k) { k.samar = x.samar; k.awal = x.awal; k.akhir = x.akhir; }); ulang(); }]]);
 
+    var wt = grup('Warna teks');
+    isian(wt, 'Warna utama', akun, 'warnaTeks', 'color', 'kosong');
+    tombol(wt, [['Warna utama otomatis', function () { akun().warnaTeks = ''; ubah(); panel(); }]]);
+    [['produk', 'Produk'], ['rekening', 'Nomor rekening'], ['nama', 'Nama pemilik']].forEach(function (f) {
+      var tipe = f[0];
+      var hub = { get on() { return !(akun().warna && akun().warna[tipe]); },
+        set on(v) {
+          var w = Object.assign({}, akun().warna);
+          if (v) delete w[tipe]; else w[tipe] = akun().warnaTeks || cfg.desain.color || '#ffffff';
+          if (Object.keys(w).length) akun().warna = w; else delete akun().warna;
+        } };
+      isian(wt, f[1] + ': ikut warna utama', function () { return hub; }, 'on', 'checkbox', null, true);
+      if (!hub.on) {
+        var isi = { get c() { return akun().warna[tipe]; }, set c(v) { akun().warna[tipe] = v; } };
+        isian(wt, 'Warna ' + f[1].toLowerCase(), function () { return isi; }, 'c', 'color');
+      }
+    });
+    tombol(wt, [['Terapkan warna ini ke semua kartu', function () {
+      var x = akun(); cfg.kartu.forEach(function (k) { k.warnaTeks = x.warnaTeks || ''; if (x.warna) k.warna = Object.assign({}, x.warna); else delete k.warna; }); ulang();
+    }]]);
+    el('small', 'Matikan "ikut warna utama" untuk memberi warna sendiri. Nyalakan lagi untuk menghubungkannya kembali.', wt);
+
+    var or = grup('Ornamen'), tambah = el('input', '', el('label', 'Tambah gambar/logo', or));
+    tambah.type = 'file'; tambah.accept = 'image/*'; tambah.dataset.k = 'ornamenBaru';
+    tambah.onchange = function () {
+      var f = tambah.files[0]; if (!f) return;
+      var path = 'assets/images/' + Date.now() + '-' + f.name.replace(/[^\w.-]/g, '_'), r = new FileReader(), kartuIni = akun();
+      r.onload = function () {
+        files[path] = r.result;
+        kartuIni.ornamen = (kartuIni.ornamen || []).concat({ id: Date.now().toString(36), src: path, x: 40, y: 30, w: 24, opacity: 1, putar: 0, depan: false });
+        buka = { 'Ornamen': true }; ulang();
+      };
+      r.readAsDataURL(f);
+    };
+    (akun().ornamen || []).forEach(function (o, n) {
+      var obj = function () { return akun().ornamen[n]; };
+      el('b', 'Ornamen ' + (n + 1), or).className = 'orn-judul';
+      isian(or, 'Kiri–kanan', obj, 'x', 'range', [-20, 100]);
+      isian(or, 'Atas–bawah', obj, 'y', 'range', [-20, 100]);
+      isian(or, 'Ukuran', obj, 'w', 'range', [4, 120]);
+      isian(or, 'Transparansi', obj, 'opacity', 'range', [0, 1, 0.05]);
+      isian(or, 'Putar', obj, 'putar', 'range', [-180, 180, 5]);
+      isian(or, 'Di depan teks', obj, 'depan', 'checkbox');
+      tombol(or, [['Hapus', function () { akun().ornamen.splice(n, 1); if (!akun().ornamen.length) delete akun().ornamen; ulang(); }],
+        ['Salin ke semua kartu', function () {
+          cfg.kartu.forEach(function (k) { if (k !== akun() && !(k.ornamen || []).some(function (r) { return r.id === o.id; })) k.ornamen = (k.ornamen || []).concat(Object.assign({}, o)); }); ulang();
+        }]]);
+    });
+    el('small', 'Ornamen milik kartu terpilih. Bisa diseret langsung di preview (yang di belakang teks mungkin tertutup; pakai slider).', or);
+
     var t = grup('Tampilan kartu ini');
     isian(t, 'Warna', akun, 'gaya', 'select', Object.keys(K.GAYA).concat('kustom', 'gambar').map(function (g) { return [g, g]; }));
     if (akun().gaya === 'kustom') { isian(t, 'Warna 1', akun, 'c1', 'color'); isian(t, 'Warna 2', akun, 'c2', 'color'); }
@@ -341,8 +400,6 @@
       el('small', 'Ukuran ideal 1810 × 1000 px.', t);
       isian(t, 'Gelapkan gambar', akun, 'redup', 'range', [0, 70, 5]);
     }
-    isian(t, 'Warna teks', akun, 'warnaTeks', 'color', 'kosong');
-    tombol(t, [['Warna teks otomatis', function () { akun().warnaTeks = ''; ubah(); panel(); }]]);
     isian(t, 'Sembunyikan chip & ikon', akun, 'tanpaHiasan', 'checkbox');
     isian(t, 'Chip', akun, 'chip', 'select', [['', 'otomatis'], ['silver', 'silver'], ['gold', 'gold']]);
     isian(t, 'Tampilan bank', akun, 'tampilBank', 'select', [['logo', 'Logo'], ['teks', 'Teks']]);
@@ -357,8 +414,6 @@
     isian(t, 'Tukar atas: logo kiri, judul kanan', akun, 'tukarAtas', 'checkbox');
     isian(t, 'Tukar bawah: jaringan kiri, nama kanan', akun, 'tukarBawah', 'checkbox');
     tombol(t, [['Terapkan tukar posisi ke semua kartu', function () { var x = akun(); cfg.kartu.forEach(function (k) { k.tukarAtas = x.tukarAtas; k.tukarBawah = x.tukarBawah; }); ulang(); }]]);
-    tombol(t, [['Duplikat', function () { cfg.kartu.splice(pilih + 1, 0, JSON.parse(JSON.stringify(akun()))); pilih++; ulang(); }],
-      ['Hapus kartu', function () { if (cfg.kartu.length > 1) { cfg.kartu.splice(pilih, 1); pilih = 0; ulang(); } }]]);
 
     var pk = grup('Pop-up kartu ini');
     [['Kode scan (QR / barcode)', 'popupQR'], ['Atas nama & bank', 'popupInfo'], ['Sub judul', 'popupSub'], ['Catatan', 'popupCatatan'], ['Tombol Bagikan', 'popupBagikan'], ['Tombol Unduh', 'popupUnduh'], ['Bayangan kartu', 'popupBayangan']]
@@ -485,6 +540,22 @@
   })();
 
   function lompat(n) { if (riwayat[pos + n]) { pos += n; cfg = JSON.parse(riwayat[pos]); pilih = Math.min(pilih, cfg.kartu.length - 1); ulang(); } }
+  $('dupl').onclick = function () {
+    cfg.kartu.splice(pilih + 1, 0, JSON.parse(JSON.stringify(akun()))); pilih++; ulang();
+    $('pesan').textContent = 'Kartu diduplikat. Ctrl+Z untuk membatalkan.';
+  };
+  $('hapus').onclick = function () {
+    if (cfg.kartu.length < 2) { $('pesan').textContent = 'Kartu terakhir tidak bisa dihapus.'; return; }
+    cfg.kartu.splice(pilih, 1); pilih = 0; ulang(); $('pesan').textContent = 'Kartu dihapus. Ctrl+Z untuk mengembalikan.';
+  };
+  /* Ctrl/Cmd+Z = urungkan, Ctrl/Cmd+Shift+Z atau Ctrl+Y = ulangi. Di kolom teks dibiarkan memakai undo bawaan browser. */
+  document.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    var t = (e.key || '').toLowerCase(), n = e.target;
+    if (t !== 'z' && t !== 'y') return;
+    if (n && (n.tagName === 'TEXTAREA' || (n.tagName === 'INPUT' && /^(text|number|search)$/.test(n.type)))) return;
+    e.preventDefault(); lompat(t === 'y' || e.shiftKey ? 1 : -1);
+  });
   $('undo').onclick = function () { lompat(-1); };
   $('redo').onclick = function () { lompat(1); };
   $('editing').onchange = function () { pasang(); $('pesan').textContent = this.checked ? 'Klik atau seret bagian kartu depan untuk mengedit.' : 'Mode pengunjung: klik kartu depan untuk pop-up.'; };
