@@ -159,7 +159,25 @@ window.KartuRekeningConfig = {
       "tukarAtas": false,
       "tukarBawah": false,
       "kodeJenis": "qr",
-      "produkSkala": 100
+      "produkSkala": 100,
+      "tata": {
+        "rek": {
+          "x": 8,
+          "y": 59
+        },
+        "nama": {
+          "x": 8,
+          "y": 77
+        },
+        "chip": {
+          "x": 8,
+          "y": 33
+        },
+        "produk": {
+          "x": 8,
+          "y": 8
+        }
+      }
     },
     {
       "nama": "Fikri Saputra",
@@ -482,6 +500,14 @@ window.KartuRekeningConfig = {
         "produk": {
           "x": 7,
           "y": 9
+        },
+        "rek": {
+          "x": 8,
+          "y": 74
+        },
+        "nama": {
+          "x": 8,
+          "y": 59
         }
       },
       "produkSkala": 80,

@@ -1,7 +1,7 @@
 (function () {
   var script = document.currentScript;
   var base = new URL('../', script.src).href;
-  var VERSI = '25';                        /* naikkan bersama --kr-v di css/kartu-rekening.css setiap rilis */
+  var VERSI = '26';                        /* naikkan bersama --kr-v di css/kartu-rekening.css setiap rilis */
   if (!document.getElementById('kr-font')) {
     var f = document.createElement('link');
     f.id = 'kr-font'; f.rel = 'stylesheet';
@@ -447,12 +447,51 @@
       if (Date.now() - wheelAt < 320) return;
       wheelAt = Date.now(); go(Math.round(target) + dir);
     }, { passive: false });
+    /* ---- bantuan seret di editor: menempel ke garis komponen lain, tukar posisi, geser halus dengan panah ---- */
+    var terpilih = null;
+    function kunci(i, id) { return elemenKartu(cfg.kartu[i], cfg).some(function (x) { return x.id === id && x.lock; }); }
+    function komponen(c, en) {
+      return Array.prototype.filter.call(c.querySelectorAll('.el'), function (n) { return n !== en && !n.classList.contains('el-watermark'); }).map(function (n) {
+        return { el: n, id: n.dataset.id, x: parseFloat(n.style.left), y: parseFloat(n.style.top), w: parseFloat(n.style.width) || 0, rata: n.style.textAlign, orn: n.classList.contains('el-ornamen') };
+      });
+    }
+    function garis(c, arah, posisi) {
+      var g = c.querySelector('.panduan.' + arah);
+      if (posisi === null) { if (g) g.remove(); return; }
+      if (!g) { g = el('div', 'panduan ' + arah); c.append(g); }
+      g.style[arah === 'v' ? 'left' : 'top'] = posisi + '%';
+    }
+    function tempel(nilai, calon) {          /* calon: [posisi elemen, posisi garis] */
+      var best = null;
+      calon.forEach(function (k) { var j = Math.abs(nilai - k[0]); if (j <= 1.5 && (!best || j < best.j)) best = { j: j, v: k[0], g: k[1] }; });
+      return best;
+    }
+    function bantu(d, bebas) {
+      var w = parseFloat(d.en.style.width) || 0, c = cards[d.i], sx = null, sy = null;
+      if (!bebas) {
+        var kx = [[50 - w / 2, 50]], ky = [];
+        d.lain.forEach(function (o) { kx.push([o.x, o.x], [o.x + o.w - w, o.x + o.w]); ky.push([o.y, o.y]); });
+        sx = tempel(d.nx, kx); sy = tempel(d.ny, ky);
+        if (sx) d.nx = sx.v; if (sy) d.ny = sy.v;
+      }
+      garis(c, 'v', sx ? sx.g : null); garis(c, 'h', sy ? sy.g : null);
+      /* tukar: komponen dijatuhkan di posisi komponen lain yang perataannya sama */
+      var sasaran = null, jauh = Math.abs(d.nx - d.l) > 8 || Math.abs(d.ny - d.t) > 7;
+      if (!bebas && jauh && !d.en.classList.contains('el-ornamen')) d.lain.forEach(function (o) {
+        var dx = Math.abs(d.nx - o.x), dy = Math.abs(d.ny - o.y);
+        if (!o.orn && o.rata === d.en.style.textAlign && dx <= 8 && dy <= 7 && !kunci(d.i, o.id) && (!sasaran || dx + dy < sasaran.j)) sasaran = { o: o, j: dx + dy };
+      });
+      d.lain.forEach(function (o) { o.el.classList.toggle('tukar-sasaran', !!sasaran && sasaran.o === o); });
+      d.tukar = sasaran && sasaran.o;
+    }
+    function selesaiSeret(d) { garis(cards[d.i], 'v', null); garis(cards[d.i], 'h', null); d.lain.forEach(function (o) { o.el.classList.remove('tukar-sasaran'); }); }
     stage.onpointerdown = function (e) {
       moved = false;
       var c = e.target.closest('.card');
       if (!c) return;
       var i = cards.indexOf(c), en = e.target.closest('.el');
-      if (opt.editing && en && Math.abs(offset(i)) < 0.4) drag = { i: i, en: en, x: e.clientX, y: e.clientY, l: parseFloat(en.style.left), t: parseFloat(en.style.top), box: c.getBoundingClientRect() };
+      terpilih = opt.editing && en ? { i: i, id: en.dataset.id } : null;
+      if (opt.editing && en && Math.abs(offset(i)) < 0.4) drag = { i: i, en: en, x: e.clientX, y: e.clientY, l: parseFloat(en.style.left), t: parseFloat(en.style.top), box: c.getBoundingClientRect(), lain: komponen(c, en) };
       else drag = { y: e.clientY, p: pos };
     };
     stage.onpointermove = function (e) {
@@ -463,16 +502,33 @@
       if (drag.en) {
         drag.nx = Math.round(drag.l + dx / drag.box.width * 100);
         drag.ny = Math.round(drag.t + dy / drag.box.height * 100);
+        bantu(drag, e.altKey);                    /* tahan Alt: bebas tanpa menempel */
         drag.en.style.left = drag.nx + '%'; drag.en.style.top = drag.ny + '%';
       } else go(drag.p - dy / (cards[0].offsetHeight * 0.6));
     };
     stage.onpointerup = stage.onpointercancel = function () {
       if (drag && moved) {
-        if (drag.en) opt.onPindah(drag.i, drag.en.dataset.id, drag.nx, drag.ny); else go(Math.round(target));
+        if (drag.en) {
+          var d = drag, lawan = d.tukar;
+          selesaiSeret(d);
+          if (lawan && !kunci(d.i, d.en.dataset.id)) { opt.onPindah(d.i, d.en.dataset.id, lawan.x, lawan.y); opt.onPindah(d.i, lawan.id, d.l, d.t); }
+          else opt.onPindah(d.i, d.en.dataset.id, d.nx, d.ny);
+        } else go(Math.round(target));
       }
       drag = null;
     };
     stage.onkeydown = function (e) {
+      var g = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (g && opt.editing && terpilih && !e.ctrlKey && !e.metaKey) {      /* panah = geser komponen terpilih; Shift = langkah besar */
+        var n = Array.prototype.filter.call(cards[terpilih.i].querySelectorAll('.el'), function (x) { return x.dataset.id === terpilih.id; })[0];
+        if (n) {
+          e.preventDefault();
+          var langkah = e.shiftKey ? 5 : 0.5, nx = parseFloat(n.style.left) + g[0] * langkah, ny = parseFloat(n.style.top) + g[1] * langkah;
+          n.style.left = nx + '%'; n.style.top = ny + '%';
+          opt.onPindah(terpilih.i, terpilih.id, nx, ny);
+          return;
+        }
+      }
       var dir = { ArrowUp: -1, ArrowDown: 1 }[e.key];
       if (dir) { e.preventDefault(); go(Math.round(target) + dir); }
     };
